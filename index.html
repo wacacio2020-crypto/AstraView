@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AstraView</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <div id="app" class="theme-aurora">
+    <div class="top-reveal-zone" aria-hidden="true"></div>
+    <header class="window-header" data-tauri-drag-region>
+      <div class="brand"><span class="brand-icon">▧</span><span>Visualizador de Imagens <b>Pro</b></span></div>
+      <div class="theme-picker"><label for="themeSelect">Tema</label><select id="themeSelect"></select></div>
+      <div class="window-controls">
+        <button id="minimizeBtn" title="Minimizar">—</button>
+        <button id="maximizeBtn" title="Restaurar / Maximizar">□</button>
+        <button id="closeBtn" class="close" title="Fechar">×</button>
+      </div>
+    </header>
+    <nav class="menubar" id="menubar">
+      <button class="menu-item" data-menu="file">Arquivo ▾</button>
+      <button class="menu-item" data-menu="edit">Editar ▾</button>
+      <button class="menu-item" data-menu="view">Exibir ▾</button>
+      <button class="menu-item" data-menu="tools">Ferramentas ▾</button>
+      <button class="menu-item" data-menu="help">Ajuda ▾</button>
+      <div class="dropdown" id="dropdown"></div>
+    </nav>
+    <section class="toolbar">
+      <button class="primary" id="openFiles">▣ Abrir imagens</button>
+      <button id="openFolder">▤ Abrir pasta</button>
+      <span class="separator"></span>
+      <button id="prevBtn">← Anterior</button><button id="nextBtn">Próxima →</button>
+      <span class="separator"></span>
+      <button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button>
+      <button id="fitBtn">⛶ Ajustar</button><button id="fullscreenBtn">⛶ Tela cheia</button>
+      <button id="slideshowBtn">▶ Apresentação</button>
+      <button id="rotateLeft">↶ Girar</button><button id="rotateRight">↷ Girar</button>
+    </section>
+    <main class="viewer-wrap">
+      <button class="image-nav left" id="leftArrow" title="Imagem anterior">‹</button>
+      <div class="viewer" id="viewer">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">▧</div>
+          <h1>AstraView — suas imagens, em grande estilo.</h1>
+          <p>Abra imagens ou uma pasta para começar.</p>
+          <button class="primary large" id="emptyOpen">Abrir imagens</button>
+          <small>Use a roda do mouse para navegar · Duplo clique para tela cheia</small>
+        </div>
+        <img id="mainImage" alt="Imagem selecionada" draggable="false">
+      </div>
+      <button class="image-nav right" id="rightArrow" title="Próxima imagem">›</button>
+    </main>
+    <section class="filmstrip" id="filmstrip">
+      <button class="strip-arrow" id="stripLeft">‹</button>
+      <div class="thumbs" id="thumbs"></div>
+      <button class="strip-arrow" id="stripRight">›</button>
+    </section>
+    <footer class="statusbar">
+      <span id="counter">Nenhuma imagem aberta</span><span class="status-divider"></span>
+      <span id="filename">—</span><span class="status-divider"></span>
+      <span id="dimensions">—</span><span class="status-divider"></span>
+      <span id="format">—</span><span class="status-divider"></span>
+      <span id="filesize">—</span>
+      <div class="status-actions"><button id="infoBtn" title="Informações">ⓘ</button><button id="favoriteBtn" title="Favoritar">♡</button><button id="fullscreenBottom" title="Tela cheia">⛶</button></div>
+    </footer>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <input type="file" id="folderInput" accept="image/*" multiple webkitdirectory directory hidden>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
