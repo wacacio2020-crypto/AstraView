@@ -26,3 +26,6 @@ Também é possível compilar ao criar uma tag `v1.0.0` ou manualmente pela aba 
 - Esta é uma primeira versão funcional da aplicação e do pipeline. Os 20 temas são implementados como estilos CSS reais, não apenas imagens de exemplo.
 - A abertura de pastas usa o seletor de arquivos do WebView do Windows; as imagens são carregadas localmente e não enviadas à internet.
 - O GitHub Actions usa runner Windows e instala as ferramentas de build somente na máquina temporária da nuvem.
+
+## Ícone
+Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o aplicativo e instalador Windows.
