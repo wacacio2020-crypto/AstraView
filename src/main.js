@@ -77,9 +77,10 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});
-document.querySelector('#minimizeBtn').onclick=()=>getCurrentWindow().minimize();
-document.querySelector('#maximizeBtn').onclick=()=>getCurrentWindow().toggleMaximize();
-document.querySelector('#closeBtn').onclick=()=>getCurrentWindow().close();
+const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+document.querySelector('#minimizeBtn').onclick=()=>{if(isTauri())getCurrentWindow().minimize();else toast('Minimizar está disponível apenas no aplicativo desktop.');};
+document.querySelector('#maximizeBtn').onclick=()=>{if(isTauri())getCurrentWindow().toggleMaximize();else toggleFullscreen();};
+document.querySelector('#closeBtn').onclick=()=>{if(isTauri())getCurrentWindow().close();else toast('Fechar janela está disponível apenas no aplicativo desktop.');};
 document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();if(e.key==='Escape')toggleFullscreen();
  if(e.key.toLowerCase()==='f')toggleFullscreen();if(e.key===' ') {e.preventDefault();document.querySelector('#slideshowBtn').click()}
