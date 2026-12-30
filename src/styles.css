@@ -78,3 +78,171 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
 .thumb{transition:border-color .15s,transform .15s,opacity .15s;opacity:.72}
 .thumb:hover{opacity:1;transform:translateY(-2px)}
 .thumb.selected{opacity:1;border-color:var(--accent);box-shadow:var(--glow)}
+
+/* ===== Prévia 3: dock flutuante premium (todos os temas) =====
+   Barra de ferramentas como dock translúcido no topo, botões circulares
+   minimalistas; cores vêm das variáveis de cada tema (--accent/--accent2/
+   --panel/--border), então o acabamento vale para os 20 temas. */
+.viewer-wrap{padding-top:78px}
+.toolbar.dock{
+  position:absolute;top:92px;left:50%;transform:translateX(-50%);z-index:25;
+  height:auto;max-width:calc(100% - 24px);
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  border:1px solid color-mix(in srgb,var(--border) 80%,transparent);
+  box-shadow:0 18px 44px #0009, inset 0 1px 0 #ffffff22, var(--glow);
+  backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  overflow-x:auto;scrollbar-width:none;
+}
+.toolbar.dock::-webkit-scrollbar{display:none}
+.toolbar.dock .separator{height:26px;margin:0 3px;opacity:.7}
+.toolbar.dock button{
+  border-radius:999px;border:1px solid transparent;background:transparent;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.toolbar.dock .dock-btn{
+  width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center;
+  color:var(--text);
+  background:color-mix(in srgb,var(--panel2) 55%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff1f, 0 4px 14px #0005;
+}
+.toolbar.dock .dock-icon{font-size:17px;line-height:1;pointer-events:none}
+.toolbar.dock .dock-btn:hover,.toolbar.dock .dock-btn:focus-visible{
+  transform:translateY(-3px) scale(1.07);
+  border-color:color-mix(in srgb,var(--accent) 65%,transparent);
+  background:color-mix(in srgb,var(--panel2),var(--accent) 26%);
+  box-shadow:0 10px 24px #0007, var(--glow);outline:none;
+}
+.toolbar.dock .dock-btn:active{transform:translateY(-1px) scale(.96)}
+.toolbar.dock .dock-primary{
+  height:42px;padding:0 18px;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:700;letter-spacing:.01em;border:0;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 45%,transparent), inset 0 1px 0 #ffffff55;
+}
+.toolbar.dock .dock-primary:hover{transform:translateY(-3px);filter:brightness(1.1)}
+.toolbar.dock .dock-label{font-size:13px}
+.toolbar.dock #zoomLabel{
+  min-width:48px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);
+  padding:5px 4px;border-radius:999px;background:color-mix(in srgb,var(--panel2) 45%,transparent);
+}
+/* Setas laterais flutuantes no mesmo acabamento */
+.image-nav{
+  width:48px;height:48px;border-radius:50%;font-size:28px;
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  border:1px solid color-mix(in srgb,var(--border) 80%,transparent);
+  box-shadow:0 14px 34px #0008, inset 0 1px 0 #ffffff22, var(--glow);
+  backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+}
+.image-nav:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel2),var(--accent) 24%)}
+.image-nav.left{left:16px}.image-nav.right{right:16px}
+/* Faixa de miniaturas no mesmo acabamento */
+.filmstrip{border-radius:22px 22px 0 0}
+.thumb{border-radius:14px;box-shadow:0 8px 22px #0007}
+.thumb.selected{border-color:var(--accent2);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),var(--glow)}
+.strip-arrow{
+  width:38px;height:38px;border-radius:50%;font-size:22px;
+  background:color-mix(in srgb,var(--panel2) 60%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff1f,0 6px 18px #0006;
+}
+.strip-arrow:hover{border-color:var(--accent)}
+/* Botão principal da tela vazia acompanha o gradiente */
+.empty-state button.primary.large{
+  border-radius:999px;border:0;color:#fff;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 45%,transparent), inset 0 1px 0 #ffffff55;
+}
+/* Tela cheia: dock some com as barras e volta na revelação do topo */
+.fullscreen .toolbar.dock{top:92px;left:50%;width:auto;transform:translate(-50%,-220%)}
+.fullscreen.reveal-top .toolbar.dock{transform:translate(-50%,0)}
+.fullscreen .viewer-wrap{padding:0}
+@media(max-width:900px){
+  .viewer-wrap{padding-top:70px}
+  .toolbar.dock{top:88px;padding:6px 8px;gap:4px}
+  .toolbar.dock .dock-btn{width:36px;height:36px;min-width:36px}
+  .toolbar.dock .dock-primary{height:36px;padding:0 13px}
+  .toolbar.dock #zoomLabel{min-width:42px}
+}
+
+/* ===== Seletor de estilo de botões: as 6 prévias =====
+   3 = dock flutuante (padrão, regras acima). Os demais mudam só o
+   acabamento; cores sempre das variáveis do tema escolhido. */
+/* Rótulos visíveis nos estilos com botão largo */
+#app.btnstyle-1 .toolbar.dock .dock-btn,
+#app.btnstyle-2 .toolbar.dock .dock-btn,
+#app.btnstyle-4 .toolbar.dock .dock-btn,
+#app.btnstyle-6 .toolbar.dock .dock-btn{
+  width:auto;min-width:42px;padding:0 13px;display:flex;align-items:center;gap:7px;
+}
+#app.btnstyle-1 .toolbar.dock .dock-btn::after,
+#app.btnstyle-2 .toolbar.dock .dock-btn::after,
+#app.btnstyle-4 .toolbar.dock .dock-btn::after,
+#app.btnstyle-6 .toolbar.dock .dock-btn::after{
+  content:attr(data-label);font-size:12px;font-weight:600;white-space:nowrap;
+}
+/* 1 · Vidro/gradiente suave */
+#app.btnstyle-1 .toolbar.dock{
+  border-radius:22px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--panel2) 62%,transparent),color-mix(in srgb,var(--panel) 78%,transparent));
+  box-shadow:0 20px 48px #0008,inset 0 1px 0 #ffffff38,var(--glow);
+}
+#app.btnstyle-1 .toolbar.dock .dock-btn,#app.btnstyle-1 .image-nav,#app.btnstyle-1 .strip-arrow{
+  border-radius:14px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--panel2) 78%,transparent),color-mix(in srgb,var(--panel) 60%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent2) 35%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff30,0 8px 20px #0006;
+}
+#app.btnstyle-1 .image-nav{border-radius:50%}
+/* 2 · Fosco escuro com borda luminosa */
+#app.btnstyle-2 .toolbar.dock{
+  background:color-mix(in srgb,var(--base) 88%,#000);
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 16px 40px #000b,0 0 18px color-mix(in srgb,var(--accent) 28%,transparent);
+}
+#app.btnstyle-2 .toolbar.dock .dock-btn,#app.btnstyle-2 .image-nav,#app.btnstyle-2 .strip-arrow{
+  background:color-mix(in srgb,var(--base) 82%,#000);
+  border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);
+  box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 14%,transparent),0 0 10px color-mix(in srgb,var(--accent) 30%,transparent);
+}
+/* 4 · Metal escuro escovado chanfrado */
+#app.btnstyle-4 .toolbar.dock{
+  border-radius:14px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 92%,#fff 6%),color-mix(in srgb,var(--panel) 94%,#000));
+  box-shadow:0 16px 38px #000a,inset 0 1px 0 #ffffff2a,inset 0 -1px 0 #0009;
+}
+#app.btnstyle-4 .toolbar.dock .dock-btn,#app.btnstyle-4 .image-nav,#app.btnstyle-4 .strip-arrow{
+  border-radius:8px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 88%,#fff 10%),color-mix(in srgb,var(--panel) 92%,#000 12%));
+  border:1px solid color-mix(in srgb,var(--border) 90%,#000);
+  box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 3px #0008,0 5px 14px #0007;
+}
+#app.btnstyle-4 .toolbar.dock .dock-primary{border-radius:8px}
+#app.btnstyle-4 .image-nav{border-radius:12px}
+/* 5 · Neumórfico escuro */
+#app.btnstyle-5 .toolbar.dock{
+  border-radius:26px;border-color:transparent;
+  background:var(--panel);
+  box-shadow:14px 14px 34px #0009,-10px -10px 28px #ffffff10;
+}
+#app.btnstyle-5 .toolbar.dock .dock-btn,#app.btnstyle-5 .image-nav,#app.btnstyle-5 .strip-arrow{
+  border-radius:16px;border:0;background:var(--panel);
+  box-shadow:6px 6px 14px #0009,-5px -5px 12px #ffffff12;
+}
+#app.btnstyle-5 .toolbar.dock .dock-btn:hover{box-shadow:inset 4px 4px 10px #0009,inset -4px -4px 10px #ffffff10,var(--glow)}
+#app.btnstyle-5 .image-nav{border-radius:50%}
+/* 6 · Contorno gradiente sobre vidro preto */
+#app.btnstyle-6 .toolbar.dock{
+  background:color-mix(in srgb,#000 62%,transparent);
+  border:1px solid transparent;
+  background-image:linear-gradient(color-mix(in srgb,#000 72%,transparent),color-mix(in srgb,#000 72%,transparent)),linear-gradient(135deg,var(--accent),var(--accent2));
+  background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 18px 44px #000b,var(--glow);
+}
+#app.btnstyle-6 .toolbar.dock .dock-btn,#app.btnstyle-6 .image-nav,#app.btnstyle-6 .strip-arrow{
+  background:color-mix(in srgb,#000 55%,transparent);
+  border:1px solid transparent;
+  background-image:linear-gradient(color-mix(in srgb,#000 62%,transparent),color-mix(in srgb,#000 62%,transparent)),linear-gradient(135deg,var(--accent),var(--accent2));
+  background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 8px 22px #0008;
+}

@@ -13,6 +13,7 @@ const viewer = document.querySelector('#viewer');
 const emptyState = document.querySelector('#emptyState');
 const thumbs = document.querySelector('#thumbs');
 const themeSelect = document.querySelector('#themeSelect');
+const buttonStyleSelect = document.querySelector('#buttonStyleSelect');
 const toastEl = document.querySelector('#toast');
 
 export const SUPPORTED_EXTENSIONS = [
@@ -31,7 +32,11 @@ const themes = [
 ];
 themes.forEach(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;themeSelect.append(o)});
 themeSelect.value='aurora';
-themeSelect.addEventListener('change',()=>{const keep=['fullscreen','reveal-top','reveal-bottom','drag-over'].filter(c=>app.classList.contains(c));app.className=`theme-${themeSelect.value} ${keep.join(' ')}`.trim();});
+themeSelect.addEventListener('change',()=>{const keep=['fullscreen','reveal-top','reveal-bottom','drag-over'].filter(c=>app.classList.contains(c));const style=[...app.classList].find(c=>c.startsWith('btnstyle-'))||'btnstyle-3';app.className=`theme-${themeSelect.value} ${style} ${keep.join(' ')}`.trim();});
+// Estilo dos botões (6 prévias): padrão é a 3 (dock flutuante); escolha guardada.
+function applyButtonStyle(v){const style=['1','2','3','4','5','6'].includes(v)?v:'3';[...app.classList].filter(c=>c.startsWith('btnstyle-')).forEach(c=>app.classList.remove(c));app.classList.add(`btnstyle-${style}`);buttonStyleSelect.value=style;try{localStorage.setItem('astraview-button-style',style)}catch{}}
+applyButtonStyle((()=>{try{return localStorage.getItem('astraview-button-style')||'3'}catch{return '3'}})());
+buttonStyleSelect.addEventListener('change',()=>applyButtonStyle(buttonStyleSelect.value));
 
 let items=[], index=0, zoom=1, rotation=0, panX=0, panY=0, slideTimer=null, favorites=new Set(), objectUrls=[], renderToken=0;
 function toast(message, ms=3200){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),ms)}
@@ -408,7 +413,7 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.2 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.3.0 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});

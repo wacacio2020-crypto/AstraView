@@ -7,11 +7,19 @@
   <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body>
-  <div id="app" class="theme-aurora">
+  <div id="app" class="theme-aurora btnstyle-3">
     <div class="top-reveal-zone" aria-hidden="true"></div>
     <header class="window-header" data-tauri-drag-region>
       <div class="brand" data-tauri-drag-region><span class="brand-icon" data-tauri-drag-region>▧</span><span data-tauri-drag-region>Visualizador de Imagens <b data-tauri-drag-region>Pro</b></span></div>
       <div class="theme-picker"><label for="themeSelect">Tema</label><select id="themeSelect"></select></div>
+      <div class="theme-picker"><label for="buttonStyleSelect">Botões</label><select id="buttonStyleSelect" title="Estilo dos botões">
+        <option value="1">1 · Vidro</option>
+        <option value="2">2 · Fosco luminoso</option>
+        <option value="3" selected>3 · Dock flutuante</option>
+        <option value="4">4 · Metal escovado</option>
+        <option value="5">5 · Neumórfico</option>
+        <option value="6">6 · Contorno gradiente</option>
+      </select></div>
       <div class="window-controls">
         <button id="minimizeBtn" title="Minimizar">—</button>
         <button id="maximizeBtn" title="Restaurar / Maximizar">□</button>
@@ -26,16 +34,23 @@
       <button class="menu-item" data-menu="help">Ajuda ▾</button>
       <div class="dropdown" id="dropdown"></div>
     </nav>
-    <section class="toolbar">
-      <button class="primary" id="openFiles">▣ Abrir imagens e PDF</button>
-      <button id="openFolder">▤ Abrir pasta</button>
+    <section class="toolbar dock" aria-label="Ferramentas">
+      <button class="primary dock-primary" id="openFiles" title="Abrir imagens e PDF" aria-label="Abrir imagens e PDF"><span class="dock-icon" aria-hidden="true">▣</span><span class="dock-label">Abrir</span></button>
+      <button class="dock-btn" id="openFolder" title="Abrir pasta" aria-label="Abrir pasta" data-label="Pasta"><span class="dock-icon" aria-hidden="true">▤</span></button>
       <span class="separator"></span>
-      <button id="prevBtn">← Anterior</button><button id="nextBtn">Próxima →</button>
+      <button class="dock-btn" id="prevBtn" title="Anterior" aria-label="Anterior" data-label="Anterior"><span class="dock-icon" aria-hidden="true">←</span></button>
+      <button class="dock-btn" id="nextBtn" title="Próxima" aria-label="Próxima" data-label="Próxima"><span class="dock-icon" aria-hidden="true">→</span></button>
       <span class="separator"></span>
-      <button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button>
-      <button id="fitBtn">⛶ Ajustar</button><button id="centerBtn" title="Centralizar a imagem (C)">◎ Centralizar</button><button id="fullscreenBtn">⛶ Tela cheia</button>
-      <button id="slideshowBtn">▶ Apresentação</button>
-      <button id="rotateLeft">↶ Girar</button><button id="rotateRight">↷ Girar</button>
+      <button class="dock-btn" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom" data-label="Zoom"><span class="dock-icon" aria-hidden="true">−</span></button>
+      <span id="zoomLabel" aria-label="Zoom atual">100%</span>
+      <button class="dock-btn" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom" data-label="Zoom"><span class="dock-icon" aria-hidden="true">＋</span></button>
+      <button class="dock-btn" id="fitBtn" title="Ajustar à tela" aria-label="Ajustar à tela" data-label="Ajustar"><span class="dock-icon" aria-hidden="true">⛶</span></button>
+      <button class="dock-btn" id="centerBtn" title="Centralizar a imagem (C)" aria-label="Centralizar a imagem" data-label="Centralizar"><span class="dock-icon" aria-hidden="true">◎</span></button>
+      <button class="dock-btn" id="fullscreenBtn" title="Tela cheia" aria-label="Tela cheia" data-label="Tela cheia"><span class="dock-icon" aria-hidden="true">⧉</span></button>
+      <button class="dock-btn" id="slideshowBtn" title="Apresentação" aria-label="Apresentação" data-label="Apresentação"><span class="dock-icon" aria-hidden="true">▶</span></button>
+      <span class="separator"></span>
+      <button class="dock-btn" id="rotateLeft" title="Girar para a esquerda" aria-label="Girar para a esquerda" data-label="Girar"><span class="dock-icon" aria-hidden="true">↶</span></button>
+      <button class="dock-btn" id="rotateRight" title="Girar para a direita" aria-label="Girar para a direita" data-label="Girar"><span class="dock-icon" aria-hidden="true">↷</span></button>
     </section>
     <main class="viewer-wrap">
       <button class="image-nav left" id="leftArrow" title="Imagem anterior">‹</button>
