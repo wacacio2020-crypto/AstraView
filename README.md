@@ -33,7 +33,8 @@ Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o 
 ## Instalador leve para Windows 11
 - Somente NSIS (`.exe`), sem MSI.
 - WebView2 pelo `downloadBootstrapper`: o instalador não carrega o runtime inteiro; no Windows 11 ele normalmente já está presente e, se faltar, é baixado na instalação.
-- Compressão LZMA, instalação para o usuário atual (sem pedir administrador) e instalador em português do Brasil.
+- Compressão LZMA, instalação em **Arquivos de Programas** (`perMachine`, pede administrador) e instalador em português do Brasil.
+- Na tela final da instalação há a caixinha **"Criar atalho na área de trabalho"** para escolher se quer o ícone no desktop.
 - Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
 - Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
 

@@ -46,7 +46,7 @@
         "silent": true
       },
       "nsis": {
-        "installMode": "currentUser",
+        "installMode": "perMachine",
         "compression": "lzma",
         "installerIcon": "icons/icon.ico",
         "languages": [
