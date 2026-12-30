@@ -33,7 +33,7 @@ themes.forEach(([id,name])=>{const o=document.createElement('option');o.value=id
 themeSelect.value='aurora';
 themeSelect.addEventListener('change',()=>{app.className=`theme-${themeSelect.value}${app.classList.contains('fullscreen')?' fullscreen':''}${app.classList.contains('reveal-top')?' reveal-top':''}`;});
 
-let items=[], index=0, zoom=1, rotation=0, slideTimer=null, favorites=new Set(), objectUrls=[], renderToken=0;
+let items=[], index=0, zoom=1, rotation=0, panX=0, panY=0, slideTimer=null, favorites=new Set(), objectUrls=[], renderToken=0;
 function toast(message, ms=3200){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),ms)}
 function formatBytes(n){if(!n)return '—';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return `${n.toFixed(i?2:0)} ${u[i]}`}
 function extOf(name=''){return (name.split('.').pop()||'').toLowerCase()}
@@ -59,17 +59,34 @@ async function loadFiles(fileList){
   renderThumbs();await showItem(0);
   toast(`${items.length} arquivo(s) carregado(s).`);
 }
+function dirOf(path=''){const i=Math.max(path.lastIndexOf('/'),path.lastIndexOf('\\'));return i>0?path.slice(0,i):''}
+function samePath(a='',b=''){return a.replace(/\\/g,'/').toLowerCase()===b.replace(/\\/g,'/').toLowerCase()}
 async function loadPaths(paths){
   const valid=(paths||[]).filter(p=>supportedName(p));
   if(!valid.length){toast('Nenhum arquivo compatível. Formatos: imagens (JPG, PNG, GIF, WebP, BMP, SVG, ICO, AVIF, TIFF, HEIC) e PDF.');return}
+  // Abrir um arquivo carrega a pasta inteira dele (imagens + PDF, por nome),
+  // para as setas laterais, a roda do mouse e o teclado navegarem entre vizinhos.
+  let list=valid, startAt=0;
+  if(isTauri()){
+    try{
+      const folder=await invoke('list_folder_files',{dir:dirOf(valid[0])});
+      if(folder?.length){
+        list=[...folder];
+        for(const p of valid)if(!list.some(q=>samePath(q,p)))list.push(p);
+        startAt=Math.max(0,list.findIndex(p=>samePath(p,valid[0])));
+      }
+    }catch(err){console.error('list_folder_files',err)}
+  }
   clearItems();
-  items=await Promise.all(valid.map(async path=>{
+  items=await Promise.all(list.map(async path=>{
     let size=0;
     try{const meta=await invoke('file_metadata',{path});size=meta.size||0}catch{}
     return makeItem({name:baseName(path),size,url:convertFileSrc(path),path});
   }));
-  renderThumbs();await showItem(0);
-  toast(`${items.length} arquivo(s) carregado(s).`);
+  renderThumbs();await showItem(startAt);
+  toast(items.length>1
+    ?`${baseName(valid[0])} · ${startAt+1} de ${items.length} na pasta`
+    :`${items.length} arquivo(s) carregado(s).`);
 }
 function renderThumbs(){
   thumbs.innerHTML='';
@@ -153,7 +170,7 @@ async function showItem(i){
   if(!items.length)return;
   index=(i+items.length)%items.length;
   const item=items[index];const token=++renderToken;
-  emptyState.style.display='none';
+  emptyState.style.display='none';viewer.classList.add('has-item');
   [...thumbs.children].forEach((b,n)=>b.classList.toggle('selected',n===index));
   document.querySelector('#filename').textContent=item.name;
   document.querySelector('#filesize').textContent=formatBytes(item.size);
@@ -191,33 +208,87 @@ async function showItem(i){
   applyTransform();
 }
 function applyTransform(){
-  mainImage.style.transform=`scale(${zoom}) rotate(${rotation}deg)`;
-  pdfCanvas.style.transform=`scale(${Math.max(1,zoom)})`;
+  mainImage.style.transform=`translate(${panX}px, ${panY}px) scale(${zoom}) rotate(${rotation}deg)`;
+  pdfCanvas.style.transform=`translate(${panX}px, ${panY}px) scale(${Math.max(1,zoom)})`;
   document.querySelector('#zoomLabel').textContent=`${Math.round(zoom*100)}%`;
+}
+function resetView(){zoom=1;rotation=0;panX=0;panY=0;applyTransform()}
+function centerView(){panX=0;panY=0;applyTransform()}
+// Zoom mantendo sob o cursor o mesmo ponto da imagem (anchor = evento do mouse, opcional)
+function zoomAt(newZoom, anchor){
+  const old=zoom;
+  zoom=Math.max(.1,Math.min(5,newZoom));
+  if(zoom===old){applyTransform();return}
+  if(anchor){
+    const r=viewer.getBoundingClientRect();
+    const cx=r.left+r.width/2, cy=r.top+r.height/2;
+    const vx=anchor.clientX-cx-panX, vy=anchor.clientY-cy-panY;
+    const rad=-rotation*Math.PI/180, cos=Math.cos(rad), sin=Math.sin(rad);
+    const px=(vx*cos-vy*sin)/old, py=(vx*sin+vy*cos)/old;
+    const rad2=rotation*Math.PI/180, cos2=Math.cos(rad2), sin2=Math.sin(rad2);
+    panX=anchor.clientX-cx-(px*zoom*cos2-py*zoom*sin2);
+    panY=anchor.clientY-cy-(px*zoom*sin2+py*zoom*cos2);
+  }else{
+    panX*=zoom/old;panY*=zoom/old;
+  }
+  applyTransform();
+  const item=items[index];
+  if(item?.kind==='pdf'){clearTimeout(zoomAt._t);zoomAt._t=setTimeout(()=>showItem(index),160)}
 }
 async function next(){
   const item=items[index];
   if(item?.kind==='pdf'&&item.page<item.pages){item.page++;await showItem(index);return}
-  zoom=1;rotation=0;await showItem(index+1);
+  resetView();await showItem(index+1);
 }
 async function prev(){
   const item=items[index];
   if(item?.kind==='pdf'&&item.page>1){item.page--;await showItem(index);return}
-  zoom=1;rotation=0;await showItem(index-1);
+  resetView();await showItem(index-1);
 }
-function setZoom(v){
-  zoom=Math.max(.1,Math.min(5,v));applyTransform();
-  const item=items[index];
-  if(item?.kind==='pdf')showItem(index);
-}
+function setZoom(v){zoomAt(v)}
 async function toggleFullscreen(){
   if(!app.classList.contains('fullscreen')){app.classList.add('fullscreen');try{await app.requestFullscreen()}catch{}}
   else{app.classList.remove('fullscreen','reveal-top');if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}}
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)app.classList.remove('fullscreen','reveal-top')});
-mainImage.addEventListener('dblclick',toggleFullscreen);
-pdfCanvas.addEventListener('dblclick',toggleFullscreen);
-viewer.addEventListener('wheel',e=>{if(!items.length)return;e.preventDefault();e.deltaY>0?next():prev()},{passive:false});
+// Arrastar para mover (pan): funciona sempre, mesmo com a imagem ajustada à tela
+let panning=null;
+viewer.addEventListener('pointerdown',e=>{
+  if(!items.length||e.button!==0||e.target.closest('button'))return;
+  panning={id:e.pointerId,startX:e.clientX,startY:e.clientY,panX,panY};
+  viewer.setPointerCapture(e.pointerId);
+  viewer.classList.add('panning');
+  e.preventDefault();
+});
+viewer.addEventListener('pointermove',e=>{
+  if(!panning||e.pointerId!==panning.id)return;
+  panX=panning.panX+(e.clientX-panning.startX);
+  panY=panning.panY+(e.clientY-panning.startY);
+  applyTransform();
+});
+const endPan=e=>{
+  if(!panning||e.pointerId!==panning.id)return;
+  panning=null;viewer.classList.remove('panning');
+};
+viewer.addEventListener('pointerup',endPan);
+viewer.addEventListener('pointercancel',endPan);
+// Duplo clique: alterna entre ampliar no ponto clicado e ajustar/centralizar
+viewer.addEventListener('dblclick',e=>{
+  if(!items.length||e.target.closest('button'))return;
+  if(zoom>1.01||panX||panY){resetView();if(items[index]?.kind==='pdf')showItem(index)}
+  else zoomAt(2,e);
+});
+// Roda do mouse: troca de imagem/PDF; Ctrl + roda: zoom no ponto do cursor
+let lastWheelNav=0;
+viewer.addEventListener('wheel',e=>{
+  if(!items.length)return;
+  e.preventDefault();
+  if(e.ctrlKey||e.metaKey){zoomAt(zoom*Math.exp(-e.deltaY*0.0015),e);return}
+  const now=Date.now();
+  if(now-lastWheelNav<250||Math.abs(e.deltaY)<4)return; // trava: um giro não pula várias
+  lastWheelNav=now;
+  e.deltaY>0?next():prev();
+},{passive:false});
 app.addEventListener('mousemove',e=>{if(app.classList.contains('fullscreen')){if(e.clientY<75)app.classList.add('reveal-top');else if(e.clientY>140)app.classList.remove('reveal-top')}});
 
 async function openFilesNative(){
@@ -255,7 +326,8 @@ folderInput.onchange=e=>{loadFiles(e.target.files);e.target.value=''};
 document.querySelector('#prevBtn').onclick=prev;document.querySelector('#nextBtn').onclick=next;
 document.querySelector('#leftArrow').onclick=prev;document.querySelector('#rightArrow').onclick=next;
 document.querySelector('#zoomIn').onclick=()=>setZoom(zoom+.1);document.querySelector('#zoomOut').onclick=()=>setZoom(zoom-.1);
-document.querySelector('#fitBtn').onclick=()=>{zoom=1;rotation=0;applyTransform();if(items[index]?.kind==='pdf')showItem(index)};
+document.querySelector('#fitBtn').onclick=()=>{resetView();if(items[index]?.kind==='pdf')showItem(index)};
+document.querySelector('#centerBtn').onclick=centerView;
 document.querySelector('#fullscreenBtn').onclick=toggleFullscreen;document.querySelector('#fullscreenBottom').onclick=toggleFullscreen;
 document.querySelector('#rotateLeft').onclick=()=>{rotation-=90;applyTransform();if(items[index]?.kind==='pdf')showItem(index)};
 document.querySelector('#rotateRight').onclick=()=>{rotation+=90;applyTransform();if(items[index]?.kind==='pdf')showItem(index)};
@@ -268,9 +340,9 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  const drop=document.querySelector('#dropdown');drop.innerHTML='';const menus={
  file:[['Abrir imagens e PDF',openFilesNative],['Abrir pasta',openFolderNative]],
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
- view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
+ view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Setas: navegar/páginas do PDF · F: tela cheia · Espaço: apresentação · Esc: sair')],['Sobre',()=>toast('AstraView 1.1.0 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: ampliar/ajustar · 0: ajustar e centralizar · C: centralizar · Setas: navegar · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.1.1 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});
@@ -281,6 +353,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();if(e.key==='Escape'&&app.classList.contains('fullscreen'))toggleFullscreen();
  if(e.key.toLowerCase()==='f')toggleFullscreen();if(e.key===' '){e.preventDefault();document.querySelector('#slideshowBtn').click()}
  if(e.key==='+'||e.key==='=')setZoom(zoom+.1);if(e.key==='-')setZoom(zoom-.1);
+ if(e.key==='0'){resetView();if(items[index]?.kind==='pdf')showItem(index)}
+ if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey)centerView();
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();openFilesNative()}
 });
 

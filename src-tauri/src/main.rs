@@ -70,6 +70,34 @@ fn list_supported_files(dir: String) -> Result<Vec<String>, String> {
         .collect())
 }
 
+/// Lista (sem recursão) as imagens/PDF da mesma pasta de um arquivo,
+/// ordenadas pelo nome — é a lista de navegação pelas setas/roda.
+#[tauri::command]
+fn list_folder_files(dir: String) -> Result<Vec<String>, String> {
+    let root = PathBuf::from(&dir);
+    if !root.is_dir() {
+        return Err(format!("Pasta não encontrada: {dir}"));
+    }
+    let mut out: Vec<PathBuf> = std::fs::read_dir(&root)
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && supported(p))
+        .collect();
+    out.sort_by(|a, b| {
+        a.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_lowercase()
+            .cmp(&b.file_name().unwrap_or_default().to_string_lossy().to_lowercase())
+    });
+    out.truncate(5000);
+    Ok(out
+        .into_iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
@@ -87,7 +115,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             initial_files,
             file_metadata,
-            list_supported_files
+            list_supported_files,
+            list_folder_files
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar AstraView");

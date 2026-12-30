@@ -33,16 +33,25 @@ fn decode_base64(input: &str) -> Vec<u8> {
 fn main() {
     // Ícone "Astra moderno 1": as fontes .b64 (texto) geram os PNG/ICO
     // binários durante a compilação, inclusive no GitHub Actions.
+    // Destinos com nome novo (não existem no repositório): se a geração
+    // falhar, a compilação quebra em vez de usar um ícone antigo versionado.
+    // O `npm run build` (beforeBuildCommand) já gera os mesmos arquivos antes;
+    // aqui é a segunda garantia, e falha alto em vez de silencioso.
     let icons = Path::new("icons");
-    for name in ["icon.png", "128x128.png", "32x32.png", "icon.ico"] {
-        let source = icons.join(format!("{name}.b64"));
+    for (source_name, dest_name) in [
+        ("icon.png.b64", "astraview-moderno1.png"),
+        ("icon.ico.b64", "astraview-moderno1.ico"),
+        ("128x128.png.b64", "astraview-moderno1-128.png"),
+        ("32x32.png.b64", "astraview-moderno1-32.png"),
+    ] {
+        let source = icons.join(source_name);
         println!("cargo:rerun-if-changed={}", source.display());
-        if let Ok(encoded) = std::fs::read_to_string(&source) {
-            let decoded = decode_base64(&encoded);
-            if !decoded.is_empty() {
-                let _ = std::fs::write(icons.join(name), decoded);
-            }
-        }
+        let encoded = std::fs::read_to_string(&source)
+            .unwrap_or_else(|e| panic!("ícone: não li {}: {e}", source.display()));
+        let decoded = decode_base64(&encoded);
+        assert!(!decoded.is_empty(), "ícone {source_name} decodificou vazio");
+        std::fs::write(icons.join(dest_name), decoded)
+            .unwrap_or_else(|e| panic!("ícone: não gravei {dest_name}: {e}"));
     }
     tauri_build::build()
 }
