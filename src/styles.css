@@ -634,3 +634,17 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
 .style-sample{overflow:hidden}
 .style-preview-1 .sample-btn,.style-preview-2 .sample-btn,
 .style-preview-4 .sample-btn,.style-preview-6 .sample-btn{width:34px}
+
+/* ===== v1.4.1 · menus suspensos SEMPRE na frente =====
+   O menu Ferramentas abria atrás da barra de botões (Opções escondido).
+   O dropdown agora é position:fixed, filho direto do #app (JS reposiciona
+   sob o item clicado), fora do empilhamento do cabeçalho/dock — z-index
+   acima de barra, imagem, miniaturas e tela cheia revelada. */
+.window-header{z-index:60}
+#dropdown{position:fixed;right:auto;z-index:1500;min-width:220px;padding:8px;border-radius:14px;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--panel2) 94%,transparent),color-mix(in srgb,var(--panel) 97%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent2) 42%,transparent);
+  box-shadow:0 28px 70px #000d,inset 0 1px 0 #ffffff2c,0 0 34px color-mix(in srgb,var(--accent) 26%,transparent);
+  backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45)}
+#dropdown button{padding:10px 14px;border-radius:9px;font-size:14px}
+#dropdown button:hover{background:color-mix(in srgb,var(--panel2),var(--accent) 24%)}
