@@ -34,6 +34,7 @@ Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o 
 - Somente NSIS (`.exe`), sem MSI.
 - WebView2 pelo `downloadBootstrapper`: o instalador não carrega o runtime inteiro; no Windows 11 ele normalmente já está presente e, se faltar, é baixado na instalação.
 - Compressão LZMA, instalação em **Arquivos de Programas** (`perMachine`, pede administrador) e instalador em português do Brasil.
+- O instalador mostra a **página de escolha da pasta de destino**, já preenchida com `C:\Program Files\AstraView`, com botão **Procurar** para instalar em outro lugar se quiser.
 - Na tela final da instalação há a caixinha **"Criar atalho na área de trabalho"** para escolher se quer o ícone no desktop.
 - Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
 - Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
