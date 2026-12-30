@@ -525,3 +525,112 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
   .thumb{height:74px;width:122px;min-width:122px}
   .filmstrip{height:104px}
 }
+
+/* ===== v1.4.0 · Opções em Ferramentas + temas caprichados =====
+   Seletores de Tema/Botões saíram do cabeçalho (topo limpo: logo, menus
+   e controles da janela) e moram em Ferramentas → Opções, com prévia
+   ao vivo. Os 20 temas foram refeitos com paletas decentes: fundo com
+   profundidade, painéis em camadas, texto/muted próprios em todos
+   (antes vários herdavam o azul do Aurora), destaque em gradiente,
+   borda luminosa e brilho ambiente na cor do tema. */
+#app.theme-aurora{--base:#050b18;--panel:#0a1628;--panel2:#122540;--text:#eaf4ff;--muted:#8fb0d0;--accent:#6366f1;--accent2:#22d3ee;--border:#2b4a73;--glow:0 0 22px #6366f155}
+#app.theme-violet{--base:#0d0718;--panel:#1a0f2e;--panel2:#281847;--text:#f3eaff;--muted:#b79ad6;--accent:#a855f7;--accent2:#ec4899;--border:#5b3a86;--glow:0 0 22px #a855f755}
+#app.theme-crystal{--base:#0a1a2a;--panel:#16324a;--panel2:#1f4566;--text:#eaf7ff;--muted:#9fc6de;--accent:#38bdf8;--accent2:#a5f3fc;--border:#4a7fa5;--glow:0 0 22px #38bdf855}
+#app.theme-darkpremium{--base:#070708;--panel:#121214;--panel2:#1d1d20;--text:#f5efe2;--muted:#a89e8a;--accent:#d4a33e;--accent2:#f5d67b;--border:#57451f;--glow:0 0 20px #d4a33e44}
+#app.theme-lightmodern{--base:#e6edf6;--panel:#f7fbff;--panel2:#dde8f5;--text:#16263c;--muted:#5d728c;--accent:#2563eb;--accent2:#38bdf8;--border:#b9cde4;--glow:0 10px 28px #2563eb33}
+#app.theme-windows{--base:#06182b;--panel:#0b2742;--panel2:#123a5e;--text:#e8f4ff;--muted:#8db4d4;--accent:#168bff;--accent2:#60c8ff;--border:#27608c;--glow:0 0 22px #168bff55}
+#app.theme-blackgold{--base:#030303;--panel:#0e0d0b;--panel2:#1a1712;--text:#faf3df;--muted:#b3a583;--accent:#e5ad32;--accent2:#ffe08a;--border:#5c4718;--glow:0 0 20px #e5ad3244}
+#app.theme-wood{--base:#170d07;--panel:#2a1a10;--panel2:#3d2617;--text:#f7ead9;--muted:#c2a586;--accent:#d97706;--accent2:#fbbf24;--border:#6e4525;--glow:0 0 20px #d9770644}
+#app.theme-minimal{--base:#0d1117;--panel:#161c24;--panel2:#1f2833;--text:#e6edf3;--muted:#8b98a9;--accent:#94a3b8;--accent2:#e2e8f0;--border:#334155;--glow:0 0 16px #94a3b833}
+#app.theme-neon{--base:#04050f;--panel:#0a0e24;--panel2:#121a3d;--text:#eafcff;--muted:#8fa3d9;--accent:#00e5ff;--accent2:#ff3bf5;--border:#2d4aa8;--glow:0 0 24px #00e5ff55}
+#app.theme-nature{--base:#05130b;--panel:#0c2416;--panel2:#143620;--text:#eafff0;--muted:#93c4a3;--accent:#22c55e;--accent2:#a3e635;--border:#276644;--glow:0 0 20px #22c55e44}
+#app.theme-blue{--base:#051426;--panel:#0a2547;--panel2:#10355f;--text:#eaf4ff;--muted:#90b4d8;--accent:#3b82f6;--accent2:#93c5fd;--border:#2a5a94;--glow:0 0 22px #3b82f655}
+#app.theme-purple{--base:#120722;--panel:#22103d;--panel2:#311856;--text:#f6ecff;--muted:#bd9ede;--accent:#9333ea;--accent2:#e879f9;--border:#653a96;--glow:0 0 22px #9333ea55}
+#app.theme-cleanclear{--base:#eef2f7;--panel:#ffffff;--panel2:#e4ebf4;--text:#17263a;--muted:#64778f;--accent:#287ce5;--accent2:#60a5fa;--border:#cbd9e8;--glow:0 10px 28px #287ce52e}
+#app.theme-glassdark{--base:#06121f;--panel:#14334dcc;--panel2:#1d4a6ecc;--text:#eaf7ff;--muted:#9cc3de;--accent:#38bdf8;--accent2:#a5f3fc;--border:#7dd3fc66;--glow:0 0 24px #38bdf855}
+#app.theme-glasslight{--base:#bfe0f5;--panel:#f0f9ffcc;--panel2:#d8efffdd;--text:#12314c;--muted:#4f718d;--accent:#0284c7;--accent2:#38bdf8;--border:#ffffffb3;--glow:0 12px 30px #0284c733}
+#app.theme-sunset{--base:#16070d;--panel:#2c1019;--panel2:#421a24;--text:#fff1e6;--muted:#d8a48f;--accent:#ff6c31;--accent2:#ffc05d;--border:#7c3a2d;--glow:0 0 22px #ff6c3155}
+#app.theme-ocean{--base:#03161f;--panel:#082a38;--panel2:#0d3d4f;--text:#e6fbff;--muted:#8fc3cc;--accent:#06b6d4;--accent2:#2dd4bf;--border:#1f6b7a;--glow:0 0 22px #06b6d455}
+#app.theme-beige{--base:#e7dbc8;--panel:#f8f1e5;--panel2:#e2d0b4;--text:#35291e;--muted:#7a6a58;--accent:#b45309;--accent2:#e3b26a;--border:#c9b28f;--glow:0 10px 26px #b453092e}
+#app.theme-mono{--base:#0a0a0a;--panel:#171717;--panel2:#242424;--text:#f5f5f5;--muted:#a3a3a3;--accent:#d4d4d4;--accent2:#ffffff;--border:#404040;--glow:0 0 16px #ffffff2e}
+/* Destaques seguem o tema (sem violeta fixo vazando nos outros temas) */
+.brand-icon{background:linear-gradient(140deg,var(--accent),var(--accent2));
+  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 50%,transparent),inset 0 1px 0 #ffffff66}
+.empty-icon{background:linear-gradient(140deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text}
+.empty-state button.primary.large{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.toolbar.dock .dock-primary{background:radial-gradient(120% 120% at 28% 20%,color-mix(in srgb,var(--accent) 62%,#fff),var(--accent) 48%,var(--accent2));
+  box-shadow:0 16px 38px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 #ffffff77,inset 0 -10px 18px #0005}
+/* Topo limpo: logo + menus na mesma linha, controles à direita */
+.window-header{padding:12px 16px 4px;column-gap:22px}
+.window-header .menubar{order:0;flex-basis:auto;padding:0;gap:4px}
+.window-header .menu-item{padding:7px 12px;border-radius:999px}
+.window-header .menu-item:hover,.window-header .menu-item.active{color:var(--text)}
+@media(max-width:900px){
+  .window-header{column-gap:10px}
+  .window-header .menubar{order:10;flex-basis:100%}
+}
+/* Painel de Opções (Ferramentas → Opções) */
+.options-overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;
+  background:color-mix(in srgb,var(--base) 55%,#000a);backdrop-filter:blur(10px) saturate(1.2);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2)}
+.options-overlay[hidden]{display:none}
+.options-panel{width:min(880px,100%);max-height:calc(100vh - 48px);overflow-y:auto;padding:26px 28px 28px;
+  border-radius:26px;color:var(--text);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--panel2) 88%,transparent),color-mix(in srgb,var(--panel) 94%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent2) 42%,transparent);
+  box-shadow:0 34px 90px #000c,inset 0 1px 0 #ffffff30,0 0 44px color-mix(in srgb,var(--accent) 30%,transparent);
+  backdrop-filter:blur(24px) saturate(1.45);-webkit-backdrop-filter:blur(24px) saturate(1.45);
+  scrollbar-width:thin}
+.options-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:6px}
+.options-head h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.options-head p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+.options-close{margin-left:auto;width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;font-size:21px;line-height:1;
+  color:var(--text);background:color-mix(in srgb,var(--panel2) 70%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent2) 36%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff2c,0 8px 20px #0007}
+.options-close:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.options-panel h3{margin:22px 0 12px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.options-grid{display:grid;gap:12px}
+.themes-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.styles-grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
+.option-card{display:flex;flex-direction:column;gap:9px;padding:10px;text-align:left;border-radius:18px;
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  border:1px solid color-mix(in srgb,var(--border) 80%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff1e,0 10px 24px #0006;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.option-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent2) 70%,transparent);
+  background:color-mix(in srgb,var(--panel2) 78%,transparent)}
+.option-card.selected{border-color:var(--accent2);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent),0 14px 32px #0008,0 0 26px color-mix(in srgb,var(--accent) 45%,transparent)}
+.option-name{font-size:13px;font-weight:650;color:var(--text);white-space:normal}
+.theme-swatch{position:relative;height:58px;border-radius:12px;overflow:hidden;
+  border:1px solid #ffffff2a;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -14px 24px #0007}
+.swatch-dot{position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;
+  box-shadow:0 6px 16px #0008,inset 0 1px 0 #ffffff88}
+.swatch-bar{position:absolute;left:10px;right:34px;bottom:11px;height:7px;border-radius:999px;opacity:.92;
+  box-shadow:0 4px 12px #0007}
+.style-sample{display:flex;align-items:center;gap:8px;height:58px;padding:0 12px;border-radius:12px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--panel2) 66%,transparent),color-mix(in srgb,var(--panel) 80%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff26}
+.style-sample .sample-primary,.style-sample .sample-btn{display:block;flex-shrink:0}
+.style-sample .sample-primary{width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(120% 120% at 28% 20%,color-mix(in srgb,var(--accent) 62%,#fff),var(--accent) 48%,var(--accent2));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 #ffffff77}
+.style-sample .sample-btn{width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(120% 120% at 30% 22%,color-mix(in srgb,var(--panel2) 88%,#fff 8%),color-mix(in srgb,var(--panel) 72%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent2) 38%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff30,0 6px 14px #0007}
+.style-preview-1 .sample-btn{border-radius:10px;width:40px}
+.style-preview-2 .sample-btn{border-radius:999px;width:40px;background:color-mix(in srgb,var(--base) 85%,#000);
+  border-color:color-mix(in srgb,var(--accent) 75%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 40%,transparent)}
+.style-preview-4 .sample-btn{border-radius:6px;width:40px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 88%,#fff 10%),color-mix(in srgb,var(--panel) 92%,#000 12%))}
+.style-preview-5 .sample-btn{border-radius:11px;border:0;background:var(--panel);
+  box-shadow:5px 5px 12px #0009,-4px -4px 10px #ffffff12}
+.style-preview-6 .sample-btn{border-radius:999px;width:40px;border:1px solid transparent;
+  background-image:linear-gradient(color-mix(in srgb,#000 62%,transparent),color-mix(in srgb,#000 62%,transparent)),linear-gradient(135deg,var(--accent),var(--accent2));
+  background-origin:border-box;background-clip:padding-box,border-box}
+.style-sample{overflow:hidden}
+.style-preview-1 .sample-btn,.style-preview-2 .sample-btn,
+.style-preview-4 .sample-btn,.style-preview-6 .sample-btn{width:34px}

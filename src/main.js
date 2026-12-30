@@ -12,8 +12,9 @@ const pdfCanvas = document.querySelector('#pdfCanvas');
 const viewer = document.querySelector('#viewer');
 const emptyState = document.querySelector('#emptyState');
 const thumbs = document.querySelector('#thumbs');
-const themeSelect = document.querySelector('#themeSelect');
-const buttonStyleSelect = document.querySelector('#buttonStyleSelect');
+const optionsOverlay = document.querySelector('#optionsOverlay');
+const themeGrid = document.querySelector('#themeGrid');
+const buttonStyleGrid = document.querySelector('#buttonStyleGrid');
 const toastEl = document.querySelector('#toast');
 
 export const SUPPORTED_EXTENSIONS = [
@@ -23,20 +24,80 @@ export const SUPPORTED_EXTENSIONS = [
 const EXT_RE = new RegExp(`\\.(${SUPPORTED_EXTENSIONS.join('|')})$`, 'i');
 const isTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
+// Tema e estilo dos botões moram em Ferramentas → Opções (topo limpo:
+// só logo, menus e controles da janela). Prévia ao vivo, escolha guardada.
+// [id, nome, fundo, painel, destaque, destaque 2] — cores da amostra no painel.
 const themes = [
- ['aurora','Aurora Azul'],['violet','Violeta Elite'],['crystal','Cristal (Glass)'],['darkpremium','Escuro Premium'],
- ['lightmodern','Claro Moderno'],['windows','Windows Moderno'],['blackgold','Preto Premium'],['wood','Amadeirado'],
- ['minimal','Minimalista'],['neon','Neon Tech'],['nature','Natureza'],['blue','Azul Elegante'],
- ['purple','Roxo Premium'],['cleanclear','Claro Clean'],['glassdark','Vidro Escuro'],['glasslight','Vidro Claro'],
- ['sunset','Sunset Laranja'],['ocean','Oceano'],['beige','Terra (Bege)'],['mono','Monocromático']
+ ['aurora','Aurora Azul','#050b18','#122540','#6366f1','#22d3ee'],
+ ['violet','Violeta Elite','#0d0718','#281847','#a855f7','#ec4899'],
+ ['crystal','Cristal (Glass)','#0a1a2a','#1f4566','#38bdf8','#a5f3fc'],
+ ['darkpremium','Escuro Premium','#070708','#1d1d20','#d4a33e','#f5d67b'],
+ ['lightmodern','Claro Moderno','#e6edf6','#f7fbff','#2563eb','#38bdf8'],
+ ['windows','Windows Moderno','#06182b','#123a5e','#168bff','#60c8ff'],
+ ['blackgold','Preto Premium','#030303','#1a1712','#e5ad32','#ffe08a'],
+ ['wood','Amadeirado','#170d07','#3d2617','#d97706','#fbbf24'],
+ ['minimal','Minimalista','#0d1117','#1f2833','#94a3b8','#e2e8f0'],
+ ['neon','Neon Tech','#04050f','#121a3d','#00e5ff','#ff3bf5'],
+ ['nature','Natureza','#05130b','#143620','#22c55e','#a3e635'],
+ ['blue','Azul Elegante','#051426','#10355f','#3b82f6','#93c5fd'],
+ ['purple','Roxo Premium','#120722','#311856','#9333ea','#e879f9'],
+ ['cleanclear','Claro Clean','#eef2f7','#ffffff','#287ce5','#60a5fa'],
+ ['glassdark','Vidro Escuro','#06121f','#1d4a6e','#38bdf8','#a5f3fc'],
+ ['glasslight','Vidro Claro','#bfe0f5','#f0f9ff','#0284c7','#38bdf8'],
+ ['sunset','Sunset Laranja','#16070d','#421a24','#ff6c31','#ffc05d'],
+ ['ocean','Oceano','#03161f','#0d3d4f','#06b6d4','#2dd4bf'],
+ ['beige','Terra (Bege)','#e7dbc8','#f8f1e5','#b45309','#e3b26a'],
+ ['mono','Monocromático','#0a0a0a','#242424','#d4d4d4','#ffffff']
 ];
-themes.forEach(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;themeSelect.append(o)});
-themeSelect.value='aurora';
-themeSelect.addEventListener('change',()=>{const keep=['fullscreen','reveal-top','reveal-bottom','drag-over'].filter(c=>app.classList.contains(c));const style=[...app.classList].find(c=>c.startsWith('btnstyle-'))||'btnstyle-3';app.className=`theme-${themeSelect.value} ${style} ${keep.join(' ')}`.trim();});
+const buttonStyles = [
+ ['1','Vidro'],['2','Fosco luminoso'],['3','Dock flutuante'],
+ ['4','Metal escovado'],['5','Neumórfico'],['6','Contorno gradiente']
+];
+function stored(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
+function store(key,value){try{localStorage.setItem(key,value)}catch{}}
+function applyTheme(id){
+  const theme=themes.some(([t])=>t===id)?id:'aurora';
+  [...app.classList].filter(c=>c.startsWith('theme-')).forEach(c=>app.classList.remove(c));
+  app.classList.add(`theme-${theme}`);
+  themeGrid.querySelectorAll('.option-card').forEach(card=>{
+    const active=card.dataset.theme===theme;
+    card.classList.toggle('selected',active);
+    card.setAttribute('aria-pressed',String(active));
+  });
+  store('astraview-theme',theme);
+}
 // Estilo dos botões (6 prévias): padrão é a 3 (dock flutuante); escolha guardada.
-function applyButtonStyle(v){const style=['1','2','3','4','5','6'].includes(v)?v:'3';[...app.classList].filter(c=>c.startsWith('btnstyle-')).forEach(c=>app.classList.remove(c));app.classList.add(`btnstyle-${style}`);buttonStyleSelect.value=style;try{localStorage.setItem('astraview-button-style',style)}catch{}}
-applyButtonStyle((()=>{try{return localStorage.getItem('astraview-button-style')||'3'}catch{return '3'}})());
-buttonStyleSelect.addEventListener('change',()=>applyButtonStyle(buttonStyleSelect.value));
+function applyButtonStyle(v){
+  const style=['1','2','3','4','5','6'].includes(v)?v:'3';
+  [...app.classList].filter(c=>c.startsWith('btnstyle-')).forEach(c=>app.classList.remove(c));
+  app.classList.add(`btnstyle-${style}`);
+  buttonStyleGrid.querySelectorAll('.option-card').forEach(card=>{
+    const active=card.dataset.style===style;
+    card.classList.toggle('selected',active);
+    card.setAttribute('aria-pressed',String(active));
+  });
+  store('astraview-button-style',style);
+}
+themes.forEach(([id,name,base,panel,accent,accent2])=>{
+  const card=document.createElement('button');
+  card.className='option-card theme-card';card.dataset.theme=id;card.title=name;
+  card.innerHTML=`<span class="theme-swatch" style="background:linear-gradient(140deg,${panel},${base} 70%)"><span class="swatch-dot" style="background:linear-gradient(135deg,${accent},${accent2})"></span><span class="swatch-bar" style="background:linear-gradient(90deg,${accent},${accent2})"></span></span><span class="option-name">${name}</span>`;
+  card.addEventListener('click',()=>applyTheme(id));
+  themeGrid.append(card);
+});
+buttonStyles.forEach(([id,name])=>{
+  const card=document.createElement('button');
+  card.className=`option-card style-card style-preview-${id}`;card.dataset.style=id;card.title=name;
+  card.innerHTML=`<span class="style-sample"><span class="sample-primary"></span><span class="sample-btn"></span><span class="sample-btn"></span><span class="sample-btn"></span></span><span class="option-name">${id} · ${name}</span>`;
+  card.addEventListener('click',()=>applyButtonStyle(id));
+  buttonStyleGrid.append(card);
+});
+applyTheme(stored('astraview-theme','aurora'));
+applyButtonStyle(stored('astraview-button-style','3'));
+function openOptions(){optionsOverlay.hidden=false;document.querySelector('#optionsClose').focus()}
+function closeOptions(){optionsOverlay.hidden=true}
+document.querySelector('#optionsClose').addEventListener('click',closeOptions);
+optionsOverlay.addEventListener('click',e=>{if(e.target===optionsOverlay)closeOptions()});
 
 let items=[], index=0, zoom=1, rotation=0, panX=0, panY=0, slideTimer=null, favorites=new Set(), objectUrls=[], renderToken=0;
 function toast(message, ms=3200){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),ms)}
@@ -412,8 +473,8 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  file:[['Abrir imagens e PDF',openFilesNative],['Abrir pasta',openFolderNative]],
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
- tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.3.2 · imagens e PDF')]]
+ tools:[['Opções…',openOptions],['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.4.0 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});
@@ -434,6 +495,7 @@ document.querySelector('#minimizeBtn').onclick=()=>{if(isTauri())getCurrentWindo
 document.querySelector('#maximizeBtn').onclick=()=>{if(isTauri())getCurrentWindow().toggleMaximize();else toggleFullscreen();};
 document.querySelector('#closeBtn').onclick=()=>{if(isTauri())getCurrentWindow().close();else toast('Fechar janela está disponível apenas no aplicativo desktop.');};
 document.addEventListener('keydown',e=>{
+ if(!optionsOverlay.hidden){if(e.key==='Escape')closeOptions();return}
  if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();if(e.key==='Escape'&&app.classList.contains('fullscreen'))toggleFullscreen();
  if(e.key.toLowerCase()==='f')toggleFullscreen();if(e.key===' '){e.preventDefault();document.querySelector('#slideshowBtn').click()}
  if(e.key==='+'||e.key==='=')setZoom(zoom+.1);if(e.key==='-')setZoom(zoom-.1);

@@ -40,4 +40,4 @@ Também é possível compilar ao criar uma tag `v1.0.0` ou manualmente pela aba 
 - Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
 - Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
 
-Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.3.3_x64-setup.exe`.
+Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.4.0_x64-setup.exe`.

@@ -19,15 +19,6 @@
         <button class="menu-item" data-menu="help">Ajuda ▾</button>
         <div class="dropdown" id="dropdown"></div>
       </nav>
-      <div class="theme-picker"><label for="themeSelect">Tema</label><select id="themeSelect"></select></div>
-      <div class="theme-picker"><label for="buttonStyleSelect">Botões</label><select id="buttonStyleSelect" title="Estilo dos botões">
-        <option value="1">1 · Vidro</option>
-        <option value="2">2 · Fosco luminoso</option>
-        <option value="3" selected>3 · Dock flutuante</option>
-        <option value="4">4 · Metal escovado</option>
-        <option value="5">5 · Neumórfico</option>
-        <option value="6">6 · Contorno gradiente</option>
-      </select></div>
       <div class="window-controls">
         <button id="minimizeBtn" title="Minimizar">—</button>
         <button id="maximizeBtn" title="Restaurar / Maximizar">□</button>
@@ -82,6 +73,21 @@
     </footer>
     <input type="file" id="fileInput" accept="image/*,application/pdf,.jpg,.jpeg,.jfif,.png,.gif,.webp,.bmp,.dib,.svg,.svgz,.ico,.cur,.avif,.tif,.tiff,.heic,.heif,.pdf" multiple hidden>
     <input type="file" id="folderInput" accept="image/*,application/pdf,.jpg,.jpeg,.jfif,.png,.gif,.webp,.bmp,.dib,.svg,.svgz,.ico,.cur,.avif,.tif,.tiff,.heic,.heif,.pdf" multiple webkitdirectory directory hidden>
+    <div class="options-overlay" id="optionsOverlay" hidden>
+      <section class="options-panel" role="dialog" aria-modal="true" aria-labelledby="optionsTitle">
+        <header class="options-head">
+          <div>
+            <h2 id="optionsTitle">Opções</h2>
+            <p>Tema e estilo dos botões, com prévia ao vivo. A escolha fica guardada.</p>
+          </div>
+          <button class="options-close" id="optionsClose" title="Fechar opções" aria-label="Fechar opções">×</button>
+        </header>
+        <h3>Tema</h3>
+        <div class="options-grid themes-grid" id="themeGrid"></div>
+        <h3>Estilo dos botões</h3>
+        <div class="options-grid styles-grid" id="buttonStyleGrid"></div>
+      </section>
+    </div>
     <div class="toast" id="toast"></div>
   </div>
   <script type="module" src="/src/main.js"></script>
