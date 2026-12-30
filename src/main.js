@@ -478,7 +478,7 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Opções…',openOptions],['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.4.2 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.4.3 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});
  drop.dataset.menu=btn.dataset.menu;
  if(wasOpen){drop.classList.remove('open');return}
