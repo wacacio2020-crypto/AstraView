@@ -4,7 +4,8 @@ Projeto inicial funcional para Windows com **Tauri 2 + Vite**, preparado para co
 
 ## O que já está incluído
 - 20 temas selecionáveis.
-- Abrir várias imagens ou uma pasta de imagens.
+- Abrir várias imagens, PDF ou uma pasta; arrastar e soltar na janela; duplo clique no arquivo (associação registrada pelo instalador).
+- Formatos: JPG, PNG, GIF, WebP, BMP, SVG, ICO, AVIF, TIFF, HEIC/HEIF e PDF (com navegação entre páginas).
 - Imagem principal e faixa de miniaturas.
 - Roda do mouse para anterior/próxima imagem.
 - Duplo clique na imagem para tela cheia; duplo clique novamente ou `Esc` para sair.
@@ -28,7 +29,7 @@ Também é possível compilar ao criar uma tag `v1.0.0` ou manualmente pela aba 
 - O GitHub Actions usa runner Windows e instala as ferramentas de build somente na máquina temporária da nuvem.
 
 ## Ícone
-Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o aplicativo e instalador Windows.
+Ícone "Astra moderno 1" (abertura de lente em vidro índigo/ciano) no aplicativo e no instalador; os PNG/ICO são gerados na compilação a partir das fontes de texto em `src-tauri/icons/*.b64`.
 
 ## Instalador leve para Windows 11
 - Somente NSIS (`.exe`), sem MSI.
@@ -39,4 +40,4 @@ Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o 
 - Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
 - Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
 
-Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.0.0_x64-setup.exe`.
+Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.1.0_x64-setup.exe`.

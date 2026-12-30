@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "AstraView",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.astraview.imageviewer",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -19,11 +19,21 @@
         "minHeight": 560,
         "decorations": false,
         "resizable": true,
-        "center": true
+        "center": true,
+        "dragDropEnabled": true
       }
     ],
     "security": {
-      "csp": "default-src 'self' asset: http://asset.localhost; img-src 'self' blob: data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self' asset: http://asset.localhost; connect-src 'self' asset: http://asset.localhost blob: data:; img-src 'self' blob: data: asset: http://asset.localhost; media-src 'self' blob: data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:",
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "allow": [
+            "**"
+          ],
+          "deny": []
+        }
+      }
     }
   },
   "bundle": {
@@ -32,8 +42,8 @@
       "nsis"
     ],
     "category": "Utility",
-    "shortDescription": "AstraView — visualizador de imagens",
-    "longDescription": "AstraView: visualizador de imagens com 20 temas, miniaturas, tela cheia e navegação.",
+    "shortDescription": "AstraView — visualizador de imagens e PDF",
+    "longDescription": "AstraView: visualizador de imagens e PDF com 20 temas, miniaturas, tela cheia e navegação.",
     "icon": [
       "icons/icon.png",
       "icons/icon.ico",
@@ -54,6 +64,206 @@
         ],
         "displayLanguageSelector": false
       }
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "jpg"
+        ],
+        "name": "AstraView JPG",
+        "description": "Abrir arquivo JPG com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "ext": [
+          "jpeg"
+        ],
+        "name": "AstraView JPEG",
+        "description": "Abrir arquivo JPEG com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "ext": [
+          "jfif"
+        ],
+        "name": "AstraView JFIF",
+        "description": "Abrir arquivo JFIF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "ext": [
+          "pjpeg"
+        ],
+        "name": "AstraView PJPEG",
+        "description": "Abrir arquivo PJPEG com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "ext": [
+          "pjp"
+        ],
+        "name": "AstraView PJP",
+        "description": "Abrir arquivo PJP com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/jpeg"
+      },
+      {
+        "ext": [
+          "png"
+        ],
+        "name": "AstraView PNG",
+        "description": "Abrir arquivo PNG com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/png"
+      },
+      {
+        "ext": [
+          "gif"
+        ],
+        "name": "AstraView GIF",
+        "description": "Abrir arquivo GIF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/gif"
+      },
+      {
+        "ext": [
+          "webp"
+        ],
+        "name": "AstraView WEBP",
+        "description": "Abrir arquivo WEBP com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/webp"
+      },
+      {
+        "ext": [
+          "bmp"
+        ],
+        "name": "AstraView BMP",
+        "description": "Abrir arquivo BMP com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/bmp"
+      },
+      {
+        "ext": [
+          "dib"
+        ],
+        "name": "AstraView DIB",
+        "description": "Abrir arquivo DIB com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/bmp"
+      },
+      {
+        "ext": [
+          "svg"
+        ],
+        "name": "AstraView SVG",
+        "description": "Abrir arquivo SVG com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/svg+xml"
+      },
+      {
+        "ext": [
+          "svgz"
+        ],
+        "name": "AstraView SVGZ",
+        "description": "Abrir arquivo SVGZ com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/svg+xml"
+      },
+      {
+        "ext": [
+          "ico"
+        ],
+        "name": "AstraView ICO",
+        "description": "Abrir arquivo ICO com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/x-icon"
+      },
+      {
+        "ext": [
+          "cur"
+        ],
+        "name": "AstraView CUR",
+        "description": "Abrir arquivo CUR com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/x-icon"
+      },
+      {
+        "ext": [
+          "avif"
+        ],
+        "name": "AstraView AVIF",
+        "description": "Abrir arquivo AVIF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/avif"
+      },
+      {
+        "ext": [
+          "tif"
+        ],
+        "name": "AstraView TIF",
+        "description": "Abrir arquivo TIF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/tiff"
+      },
+      {
+        "ext": [
+          "tiff"
+        ],
+        "name": "AstraView TIFF",
+        "description": "Abrir arquivo TIFF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/tiff"
+      },
+      {
+        "ext": [
+          "heic"
+        ],
+        "name": "AstraView HEIC",
+        "description": "Abrir arquivo HEIC com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/heic"
+      },
+      {
+        "ext": [
+          "heif"
+        ],
+        "name": "AstraView HEIF",
+        "description": "Abrir arquivo HEIF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/heif"
+      },
+      {
+        "ext": [
+          "heics"
+        ],
+        "name": "AstraView HEICS",
+        "description": "Abrir arquivo HEICS com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/heic"
+      },
+      {
+        "ext": [
+          "heifs"
+        ],
+        "name": "AstraView HEIFS",
+        "description": "Abrir arquivo HEIFS com o AstraView",
+        "role": "Viewer",
+        "mimeType": "image/heif"
+      },
+      {
+        "ext": [
+          "pdf"
+        ],
+        "name": "AstraView PDF",
+        "description": "Abrir arquivo PDF com o AstraView",
+        "role": "Viewer",
+        "mimeType": "application/pdf"
+      }
+    ]
   }
 }

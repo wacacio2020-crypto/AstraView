@@ -27,7 +27,7 @@
       <div class="dropdown" id="dropdown"></div>
     </nav>
     <section class="toolbar">
-      <button class="primary" id="openFiles">▣ Abrir imagens</button>
+      <button class="primary" id="openFiles">▣ Abrir imagens e PDF</button>
       <button id="openFolder">▤ Abrir pasta</button>
       <span class="separator"></span>
       <button id="prevBtn">← Anterior</button><button id="nextBtn">Próxima →</button>
@@ -43,11 +43,12 @@
         <div class="empty-state" id="emptyState">
           <div class="empty-icon">▧</div>
           <h1>AstraView — suas imagens, em grande estilo.</h1>
-          <p>Abra imagens ou uma pasta para começar.</p>
-          <button class="primary large" id="emptyOpen">Abrir imagens</button>
-          <small>Use a roda do mouse para navegar · Duplo clique para tela cheia</small>
+          <p>Abra imagens, PDF ou uma pasta — ou arraste os arquivos para cá.</p>
+          <button class="primary large" id="emptyOpen">Abrir imagens e PDF</button>
+          <small>JPG, PNG, GIF, WebP, BMP, SVG, ICO, AVIF, TIFF, HEIC e PDF · Roda do mouse navega · Duplo clique: tela cheia</small>
         </div>
         <img id="mainImage" alt="Imagem selecionada" draggable="false">
+        <canvas id="pdfCanvas" aria-label="Página do PDF"></canvas>
       </div>
       <button class="image-nav right" id="rightArrow" title="Próxima imagem">›</button>
     </main>
@@ -57,15 +58,15 @@
       <button class="strip-arrow" id="stripRight">›</button>
     </section>
     <footer class="statusbar">
-      <span id="counter">Nenhuma imagem aberta</span><span class="status-divider"></span>
+      <span id="counter">Nenhum arquivo aberto</span><span class="status-divider"></span>
       <span id="filename">—</span><span class="status-divider"></span>
       <span id="dimensions">—</span><span class="status-divider"></span>
       <span id="format">—</span><span class="status-divider"></span>
       <span id="filesize">—</span>
       <div class="status-actions"><button id="infoBtn" title="Informações">ⓘ</button><button id="favoriteBtn" title="Favoritar">♡</button><button id="fullscreenBottom" title="Tela cheia">⛶</button></div>
     </footer>
-    <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    <input type="file" id="folderInput" accept="image/*" multiple webkitdirectory directory hidden>
+    <input type="file" id="fileInput" accept="image/*,application/pdf,.jpg,.jpeg,.jfif,.png,.gif,.webp,.bmp,.dib,.svg,.svgz,.ico,.cur,.avif,.tif,.tiff,.heic,.heif,.pdf" multiple hidden>
+    <input type="file" id="folderInput" accept="image/*,application/pdf,.jpg,.jpeg,.jfif,.png,.gif,.webp,.bmp,.dib,.svg,.svgz,.ico,.cur,.avif,.tif,.tiff,.heic,.heif,.pdf" multiple webkitdirectory directory hidden>
     <div class="toast" id="toast"></div>
   </div>
   <script type="module" src="/src/main.js"></script>
