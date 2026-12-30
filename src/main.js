@@ -31,7 +31,7 @@ const themes = [
 ];
 themes.forEach(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;themeSelect.append(o)});
 themeSelect.value='aurora';
-themeSelect.addEventListener('change',()=>{app.className=`theme-${themeSelect.value}${app.classList.contains('fullscreen')?' fullscreen':''}${app.classList.contains('reveal-top')?' reveal-top':''}`;});
+themeSelect.addEventListener('change',()=>{const keep=['fullscreen','reveal-top','reveal-bottom','drag-over'].filter(c=>app.classList.contains(c));app.className=`theme-${themeSelect.value} ${keep.join(' ')}`.trim();});
 
 let items=[], index=0, zoom=1, rotation=0, panX=0, panY=0, slideTimer=null, favorites=new Set(), objectUrls=[], renderToken=0;
 function toast(message, ms=3200){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>toastEl.classList.remove('show'),ms)}
@@ -94,11 +94,16 @@ function renderThumbs(){
     const b=document.createElement('button');b.className='thumb';b.title=item.name;
     const label=document.createElement('span');label.className='thumb-label';label.textContent=extOf(item.name).toUpperCase();b.append(label);
     if(item.kind==='image'||item.decodedUrl||item.thumbUrl){
-      const im=document.createElement('img');im.alt='';im.src=item.thumbUrl||item.decodedUrl||item.url;
+      const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';im.src=item.thumbUrl||item.decodedUrl||item.url;
       im.onerror=()=>im.remove();b.append(im);
     }
     b.addEventListener('click',()=>showItem(i));thumbs.append(b);
   });
+}
+function centerThumb(i){
+  const b=thumbs.children[i];if(!b)return;
+  const target=b.offsetLeft-(thumbs.clientWidth-b.offsetWidth)/2;
+  thumbs.scrollTo({left:Math.max(0,target),behavior:'smooth'});
 }
 function updateThumb(i){
   const b=thumbs.children[i];if(!b)return;const item=items[i];
@@ -172,6 +177,7 @@ async function showItem(i){
   const item=items[index];const token=++renderToken;
   emptyState.style.display='none';viewer.classList.add('has-item');
   [...thumbs.children].forEach((b,n)=>b.classList.toggle('selected',n===index));
+  centerThumb(index);
   document.querySelector('#filename').textContent=item.name;
   document.querySelector('#filesize').textContent=formatBytes(item.size);
   document.querySelector('#format').textContent=extOf(item.name).toUpperCase();
@@ -289,7 +295,21 @@ viewer.addEventListener('wheel',e=>{
   lastWheelNav=now;
   e.deltaY>0?next():prev();
 },{passive:false});
-app.addEventListener('mousemove',e=>{if(app.classList.contains('fullscreen')){if(e.clientY<75)app.classList.add('reveal-top');else if(e.clientY>140)app.classList.remove('reveal-top')}});
+const filmstrip=document.querySelector('#filmstrip');
+app.addEventListener('mousemove',e=>{
+  if(app.classList.contains('fullscreen')){if(e.clientY<75)app.classList.add('reveal-top');else if(e.clientY>140)app.classList.remove('reveal-top')}
+  // Miniaturas: mouse na parte inferior mostra a faixa; afastar esconde.
+  const fromBottom=window.innerHeight-e.clientY;
+  if(!items.length){app.classList.remove('reveal-bottom');return}
+  if(fromBottom<100)app.classList.add('reveal-bottom');
+  else if(fromBottom>filmstrip.offsetHeight+70)app.classList.remove('reveal-bottom');
+});
+app.addEventListener('mouseleave',()=>app.classList.remove('reveal-bottom'));
+// Roda sobre a faixa só rola as miniaturas, sem trocar de imagem
+filmstrip.addEventListener('wheel',e=>{
+  e.preventDefault();e.stopPropagation();
+  thumbs.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY);
+},{passive:false});
 
 async function openFilesNative(){
   if(!isTauri()){fileInput.click();return}
@@ -342,7 +362,7 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: ampliar/ajustar · 0: ajustar e centralizar · C: centralizar · Setas: navegar · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.1.1 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: ampliar/ajustar · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.0 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});

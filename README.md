@@ -6,7 +6,7 @@ Projeto inicial funcional para Windows com **Tauri 2 + Vite**, preparado para co
 - 20 temas selecionáveis.
 - Abrir várias imagens, PDF ou uma pasta; arrastar e soltar na janela; duplo clique no arquivo (associação registrada pelo instalador).
 - Formatos: JPG, PNG, GIF, WebP, BMP, SVG, ICO, AVIF, TIFF, HEIC/HEIF e PDF (com navegação entre páginas).
-- Imagem principal e faixa de miniaturas.
+- Imagem principal e faixa de miniaturas inferior: levar o mouse para a parte de baixo da tela (inclusive em tela cheia) mostra as miniaturas da pasta; clicar abre a imagem e afastar o mouse esconde a faixa.
 - Roda do mouse para anterior/próxima imagem.
 - Duplo clique na imagem para tela cheia; duplo clique novamente ou `Esc` para sair.
 - Em tela cheia, passar o mouse pela região superior revela toda a barra de menus e ferramentas.
@@ -40,4 +40,4 @@ Também é possível compilar ao criar uma tag `v1.0.0` ou manualmente pela aba 
 - Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
 - Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
 
-Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.1.1_x64-setup.exe`.
+Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.2.0_x64-setup.exe`.

@@ -53,3 +53,21 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
 .viewer.panning{cursor:grabbing}
 .viewer.panning img,.viewer.panning canvas{transition:none}
 .viewer img,.viewer canvas{-webkit-user-drag:none}
+
+/* Faixa de miniaturas inferior: surge ao levar o mouse para a parte de baixo
+   da tela (tela cheia e janela normal) e some ao afastar o mouse. */
+#app{position:relative}
+.filmstrip{
+  position:absolute;left:0;right:0;bottom:34px;z-index:20;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);box-shadow:0 -10px 34px #0007;
+  transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none;
+  transition:transform .28s ease,opacity .28s ease;
+}
+#app.reveal-bottom .filmstrip{transform:translateY(0);opacity:1;pointer-events:auto}
+#app.fullscreen .filmstrip{display:flex;bottom:0}
+.thumbs{scroll-behavior:smooth;scrollbar-width:thin}
+.thumb{transition:border-color .15s,transform .15s,opacity .15s;opacity:.72}
+.thumb:hover{opacity:1;transform:translateY(-2px)}
+.thumb.selected{opacity:1;border-color:var(--accent);box-shadow:var(--glow)}
