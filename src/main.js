@@ -94,7 +94,7 @@ function renderThumbs(){
     const b=document.createElement('button');b.className='thumb';b.title=item.name;
     const label=document.createElement('span');label.className='thumb-label';label.textContent=extOf(item.name).toUpperCase();b.append(label);
     if(item.kind==='image'||item.decodedUrl||item.thumbUrl){
-      const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';im.src=item.thumbUrl||item.decodedUrl||item.url;
+      const im=document.createElement('img');im.alt='';im.draggable=false;im.loading='lazy';im.decoding='async';im.src=item.thumbUrl||item.decodedUrl||item.url;
       im.onerror=()=>im.remove();b.append(im);
     }
     b.addEventListener('click',()=>showItem(i));thumbs.append(b);
@@ -109,7 +109,7 @@ function updateThumb(i){
   const b=thumbs.children[i];if(!b)return;const item=items[i];
   const src=item.thumbUrl||item.decodedUrl||(item.kind==='image'?item.url:null);
   if(!src)return;
-  let im=b.querySelector('img');if(!im){im=document.createElement('img');im.alt='';b.append(im)}
+  let im=b.querySelector('img');if(!im){im=document.createElement('img');im.alt='';im.draggable=false;b.append(im)}
   if(im.src!==src)im.src=src;
 }
 async function fetchBlob(item){
@@ -252,37 +252,83 @@ async function prev(){
   resetView();await showItem(index-1);
 }
 function setZoom(v){zoomAt(v)}
-async function toggleFullscreen(){
-  if(!app.classList.contains('fullscreen')){app.classList.add('fullscreen');try{await app.requestFullscreen()}catch{}}
-  else{app.classList.remove('fullscreen','reveal-top');if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}}
+// Tela cheia de verdade: no aplicativo Windows quem entra em tela cheia é a
+// janela do Tauri (setFullscreen); requestFullscreen do DOM sozinho não basta
+// no WebView2. Fora do Tauri (navegador de teste), usa o fullscreen do DOM.
+let fullscreenOn=false;
+function setFullscreenUi(on){
+  fullscreenOn=on;
+  app.classList.toggle('fullscreen',on);
+  if(!on)app.classList.remove('reveal-top');
 }
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)app.classList.remove('fullscreen','reveal-top')});
-// Arrastar para mover (pan): funciona sempre, mesmo com a imagem ajustada à tela
+async function toggleFullscreen(){
+  const target=!fullscreenOn;
+  setFullscreenUi(target);
+  if(isTauri()){
+    try{await getCurrentWindow().setFullscreen(target);return}
+    catch(err){console.error('setFullscreen',err)}
+  }
+  try{
+    if(target&&!document.fullscreenElement)await app.requestFullscreen();
+    else if(!target&&document.fullscreenElement)await document.exitFullscreen();
+  }catch(err){console.error('requestFullscreen',err)}
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!isTauri())setFullscreenUi(!!document.fullscreenElement);
+});
+if(isTauri()){
+  getCurrentWindow().onResized(async()=>{
+    try{setFullscreenUi(await getCurrentWindow().isFullscreen())}catch{}
+  }).catch(()=>{});
+}
+// Arrastar para mover (pan): funciona sempre, mesmo com a imagem ajustada à tela.
+// No Windows/WebView2 o gesto era roubado antes de virar movimento: a imagem
+// <img> e o canvas não recebem mais eventos (pointer-events:none no CSS),
+// nenhum arrastar nativo começa (draggable=false + dragstart cancelado) e o
+// movimento é ouvido na janela inteira, não só no viewer.
+mainImage.draggable=false;
+viewer.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>{
+  if(e.target===mainImage||e.target===pdfCanvas)e.preventDefault();
+},true);
 let panning=null;
+function startPan(id,x,y){
+  panning={id,startX:x,startY:y,panX,panY};
+  viewer.classList.add('panning');
+}
+function movePan(id,x,y){
+  if(!panning||id!==panning.id)return;
+  panX=panning.panX+(x-panning.startX);
+  panY=panning.panY+(y-panning.startY);
+  applyTransform();
+}
+function endPan(id){
+  if(!panning||id!==panning.id)return;
+  panning=null;viewer.classList.remove('panning');
+}
 viewer.addEventListener('pointerdown',e=>{
   if(!items.length||e.button!==0||e.target.closest('button'))return;
-  panning={id:e.pointerId,startX:e.clientX,startY:e.clientY,panX,panY};
-  viewer.setPointerCapture(e.pointerId);
-  viewer.classList.add('panning');
+  startPan(e.pointerId,e.clientX,e.clientY);
+  try{viewer.setPointerCapture(e.pointerId)}catch{}
   e.preventDefault();
 });
-viewer.addEventListener('pointermove',e=>{
-  if(!panning||e.pointerId!==panning.id)return;
-  panX=panning.panX+(e.clientX-panning.startX);
-  panY=panning.panY+(e.clientY-panning.startY);
-  applyTransform();
+window.addEventListener('pointermove',e=>movePan(e.pointerId,e.clientX,e.clientY));
+window.addEventListener('pointerup',e=>endPan(e.pointerId));
+window.addEventListener('pointercancel',e=>endPan(e.pointerId));
+// Reserva com eventos de mouse, caso o WebView entregue o gesto só assim.
+viewer.addEventListener('mousedown',e=>{
+  if(panning||!items.length||e.button!==0||e.target.closest('button'))return;
+  startPan('mouse',e.clientX,e.clientY);
+  e.preventDefault();
 });
-const endPan=e=>{
-  if(!panning||e.pointerId!==panning.id)return;
-  panning=null;viewer.classList.remove('panning');
-};
-viewer.addEventListener('pointerup',endPan);
-viewer.addEventListener('pointercancel',endPan);
-// Duplo clique: alterna entre ampliar no ponto clicado e ajustar/centralizar
+window.addEventListener('mousemove',e=>movePan('mouse',e.clientX,e.clientY));
+window.addEventListener('mouseup',()=>endPan('mouse'));
+// Duplo clique na imagem: tela cheia; duplo clique de novo sai.
+// (Zoom continua no Ctrl+roda, nos botões e nas teclas +/−.)
 viewer.addEventListener('dblclick',e=>{
   if(!items.length||e.target.closest('button'))return;
-  if(zoom>1.01||panX||panY){resetView();if(items[index]?.kind==='pdf')showItem(index)}
-  else zoomAt(2,e);
+  e.preventDefault();
+  toggleFullscreen();
 });
 // Roda do mouse: troca de imagem/PDF; Ctrl + roda: zoom no ponto do cursor
 let lastWheelNav=0;
@@ -362,7 +408,7 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: ampliar/ajustar · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.0 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.1 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});

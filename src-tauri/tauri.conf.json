@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "AstraView",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "com.astraview.imageviewer",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -62,7 +62,9 @@
         "languages": [
           "PortugueseBR"
         ],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "uninstallerIcon": "icons/astraview-moderno1.ico",
+        "installerHooks": "nsis-hooks.nsh"
       }
     },
     "fileAssociations": [
@@ -264,6 +266,10 @@
         "role": "Viewer",
         "mimeType": "application/pdf"
       }
-    ]
-  }
+    ],
+    "resources": {
+      "icons/astraview-moderno1.ico": "astraview-icone-1.2.1.ico"
+    }
+  },
+  "mainBinaryName": "AstraViewApp"
 }

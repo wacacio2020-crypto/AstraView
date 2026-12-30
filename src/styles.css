@@ -47,12 +47,19 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
 .thumb img{position:relative}
 #app.drag-over .viewer{outline:3px dashed var(--accent);outline-offset:-10px}
 
-/* Arrastar para mover a imagem/PDF */
-.viewer{touch-action:none}
+/* Arrastar para mover a imagem/PDF.
+   A imagem e o canvas NÃO recebem eventos do mouse: quem recebe o gesto é
+   sempre o viewer. No Windows/WebView2, deixar o <img> como alvo fazia o
+   arrastar nativo da imagem roubar o gesto e a imagem não se mexia. */
+.viewer{touch-action:none;user-select:none;-webkit-user-select:none}
 .viewer.has-item{cursor:grab}
 .viewer.panning{cursor:grabbing}
-.viewer.panning img,.viewer.panning canvas{transition:none}
-.viewer img,.viewer canvas{-webkit-user-drag:none}
+.viewer img,.viewer canvas{
+  pointer-events:none;
+  -webkit-user-drag:none;user-select:none;-webkit-user-select:none;
+  transition:none;
+}
+.thumb img{pointer-events:none;-webkit-user-drag:none}
 
 /* Faixa de miniaturas inferior: surge ao levar o mouse para a parte de baixo
    da tela (tela cheia e janela normal) e some ao afastar o mouse. */
