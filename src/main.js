@@ -348,7 +348,7 @@ viewer.addEventListener('wheel',e=>{
 },{passive:false});
 const filmstrip=document.querySelector('#filmstrip');
 app.addEventListener('mousemove',e=>{
-  if(app.classList.contains('fullscreen')){if(e.clientY<75)app.classList.add('reveal-top');else if(e.clientY>140)app.classList.remove('reveal-top')}
+  if(app.classList.contains('fullscreen')){if(e.clientY<90)app.classList.add('reveal-top');else if(e.clientY>300)app.classList.remove('reveal-top')}
   // Miniaturas: mouse na parte inferior mostra a faixa; afastar esconde.
   const fromBottom=window.innerHeight-e.clientY;
   if(!items.length){app.classList.remove('reveal-bottom');return}
@@ -413,7 +413,7 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.3.1 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.3.2 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});
