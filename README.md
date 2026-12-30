@@ -29,3 +29,12 @@ Também é possível compilar ao criar uma tag `v1.0.0` ou manualmente pela aba 
 
 ## Ícone
 Inclui ícone AstraView próprio em PNG, ICO e SVG, configurado no Tauri para o aplicativo e instalador Windows.
+
+## Instalador leve para Windows 11
+- Somente NSIS (`.exe`), sem MSI.
+- WebView2 pelo `downloadBootstrapper`: o instalador não carrega o runtime inteiro; no Windows 11 ele normalmente já está presente e, se faltar, é baixado na instalação.
+- Compressão LZMA, instalação para o usuário atual (sem pedir administrador) e instalador em português do Brasil.
+- Binário Rust otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
+- Tamanho esperado do instalador: poucos MB (a confirmação é o artefato gerado no Actions).
+
+Para baixar: GitHub → repositório **AstraView** → aba **Actions** → execução **Compilar instalador Windows** concluída → artefato **AstraView-Windows-Installer** → dentro dele, `AstraView_1.0.0_x64-setup.exe`.
