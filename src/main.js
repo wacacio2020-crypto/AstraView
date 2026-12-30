@@ -408,10 +408,23 @@ document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
  edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
  view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
  tools:[['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.1 · imagens e PDF')]]
+ help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.2.2 · imagens e PDF')]]
  };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open')};drop.append(b)});drop.classList.toggle('open');
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.menubar'))document.querySelector('#dropdown').classList.remove('open')});
+// Arrastar a JANELA pelo cabeçalho: a janela não tem barra nativa
+// (decorations:false), então quem move é a região de arrastar do Tauri.
+// Faltava a permissão core:window:allow-start-dragging — sem ela a janela
+// ficava agarrada no meio da tela. Esta reserva chama startDragging direto.
+const windowHeader=document.querySelector('.window-header');
+windowHeader.addEventListener('mousedown',e=>{
+  if(e.button!==0||e.target.closest('button,select,input'))return;
+  if(isTauri())getCurrentWindow().startDragging().catch(err=>console.error('startDragging',err));
+});
+windowHeader.addEventListener('dblclick',e=>{
+  if(e.target.closest('button,select,input'))return;
+  if(isTauri())getCurrentWindow().toggleMaximize().catch(()=>{});
+});
 document.querySelector('#minimizeBtn').onclick=()=>{if(isTauri())getCurrentWindow().minimize();else toast('Minimizar está disponível apenas no aplicativo desktop.');};
 document.querySelector('#maximizeBtn').onclick=()=>{if(isTauri())getCurrentWindow().toggleMaximize();else toggleFullscreen();};
 document.querySelector('#closeBtn').onclick=()=>{if(isTauri())getCurrentWindow().close();else toast('Fechar janela está disponível apenas no aplicativo desktop.');};
