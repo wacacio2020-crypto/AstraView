@@ -1,6 +1,6 @@
 [package]
 name = "astraview"
-version = "1.4.5"
+version = "1.4.6"
 description = "AstraView - visualizador de imagens para Windows"
 authors = ["Projeto Visualizador de Imagens Pro"]
 edition = "2021"

@@ -894,3 +894,72 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
   background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 72%,#fff 10%),color-mix(in srgb,var(--accent2) 58%,var(--accent)));
   box-shadow:inset 0 1px 0 #ffffff4d;
 }
+
+/* ===== v1.4.6 · contraste conferido nos 20 temas × 6 estilos =====
+   Print do Weverton: botões da barra apagados num tema claro.
+   Causa medida no Chromium: o estilo 6 (contorno gradiente sobre
+   vidro preto) escurece o fundo em todos os temas, mas o texto
+   seguia a cor do tema — nos 4 temas claros, texto escuro sobre
+   vidro preto (contraste 1,4–1,9). Mesmo defeito no primário e
+   nos hovers: texto branco sobre gradiente de destaque claro
+   (mono 1,0 — branco sobre branco; cristal/dourado ~1,3).
+   Correção sem mudar a identidade de cada tema:
+   1) estilo 6 é vidro preto em qualquer tema → texto/ícones brancos;
+   2) --on-accent: cor do texto sobre o gradiente de destaque,
+      branca nos temas de destaque saturado (gradiente levemente
+      aprofundado) e escura nos de destaque claro (dourado, cristal,
+      mono...), onde texto escuro sobre o brilho é o acabamento certo;
+   3) janela/zoom/status/grupo e muted dos temas claros reforçados. */
+#app{
+  --on-accent:#fff;
+  --acc1:color-mix(in srgb,var(--accent) 85%,#000);
+  --acc2:color-mix(in srgb,var(--accent2) 62%,#000);
+}
+#app.theme-crystal,#app.theme-darkpremium,#app.theme-blackgold,
+#app.theme-wood,#app.theme-minimal,#app.theme-neon,#app.theme-nature,
+#app.theme-glassdark,#app.theme-sunset,#app.theme-ocean,#app.theme-mono{
+  --on-accent:#101418;
+  --acc1:var(--accent);
+  --acc2:var(--accent2);
+}
+/* Muted dos temas claros: legível sobre o fundo claro */
+#app.theme-lightmodern{--muted:#46586e}
+#app.theme-cleanclear{--muted:#4d5f76}
+#app.theme-glasslight{--muted:#38536d}
+#app.theme-beige{--muted:#5f4f3a}
+/* 1) Estilo 6: vidro preto pede texto branco em todos os temas */
+#app.btnstyle-6 .toolbar.dock .dock-btn,
+#app.btnstyle-6 .image-nav,
+#app.btnstyle-6 .strip-arrow{color:#fff}
+#app.btnstyle-6 .toolbar.dock #zoomLabel{
+  color:#fff;
+  background:color-mix(in srgb,#000 55%,transparent);
+}
+/* 2) Primário, marca e hovers na cor certa sobre o destaque */
+.toolbar.dock .dock-primary{
+  color:var(--on-accent);
+  background:radial-gradient(120% 120% at 28% 20%,color-mix(in srgb,var(--acc1) 88%,#fff),var(--acc1) 48%,var(--acc2));
+}
+.empty-state button.primary.large,button.primary{
+  color:var(--on-accent);
+  background:linear-gradient(135deg,var(--acc1),var(--acc2));
+}
+.brand-icon{color:var(--on-accent)}
+.toolbar.dock .main-menu-btn:hover,
+.toolbar.dock .main-menu-btn.active,
+.toolbar.dock .main-menu-btn:focus-visible,
+#app.btnstyle-5 .toolbar.dock .main-menu-btn:hover,
+#app.btnstyle-5 .toolbar.dock .main-menu-btn.active,
+#dropdown button:hover,#dropdown button:focus-visible,
+.window-controls #minimizeBtn:hover,.window-controls #maximizeBtn:hover,
+.window-controls #minimizeBtn:focus-visible,.window-controls #maximizeBtn:focus-visible,
+#app .window-header .menu-item:hover,#app .window-header .menu-item.active{
+  color:var(--on-accent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc1) 92%,#fff 8%),var(--acc2));
+}
+/* 3) Janela, zoom, status e títulos de grupo sem apagar */
+.window-controls button{color:color-mix(in srgb,var(--text) 80%,var(--muted))}
+.toolbar.dock #zoomLabel{color:color-mix(in srgb,var(--text) 78%,var(--muted))}
+#app.btnstyle-6 .toolbar.dock #zoomLabel{color:#fff}
+.statusbar{color:color-mix(in srgb,var(--text) 74%,var(--muted))}
+#dropdown .menu-group-title{color:color-mix(in srgb,var(--muted) 80%,var(--text))}
