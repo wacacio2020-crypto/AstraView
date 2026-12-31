@@ -463,31 +463,53 @@ document.querySelector('#centerBtn').onclick=centerView;
 document.querySelector('#fullscreenBtn').onclick=toggleFullscreen;document.querySelector('#fullscreenBottom').onclick=toggleFullscreen;
 document.querySelector('#rotateLeft').onclick=()=>{rotation-=90;applyTransform();if(items[index]?.kind==='pdf')showItem(index)};
 document.querySelector('#rotateRight').onclick=()=>{rotation+=90;applyTransform();if(items[index]?.kind==='pdf')showItem(index)};
-document.querySelector('#slideshowBtn').onclick=()=>{if(slideTimer){clearInterval(slideTimer);slideTimer=null;document.querySelector('#slideshowBtn').textContent='▶ Apresentação';toast('Apresentação pausada.')}else{slideTimer=setInterval(next,3000);document.querySelector('#slideshowBtn').textContent='Ⅱ Pausar';toast('Apresentação iniciada.')}};
+document.querySelector('#slideshowBtn').onclick=()=>{if(slideTimer){clearInterval(slideTimer);slideTimer=null;document.querySelector('#slideshowBtn').dataset.label='Apresentação';toast('Apresentação pausada.')}else{slideTimer=setInterval(next,3000);document.querySelector('#slideshowBtn').dataset.label='Pausar';toast('Apresentação iniciada.')}};
 document.querySelector('#favoriteBtn').onclick=()=>{if(!items.length)return;const name=items[index].name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);document.querySelector('#favoriteBtn').textContent=favorites.has(name)?'♥':'♡'};
 document.querySelector('#infoBtn').onclick=()=>{if(items.length)toast(`${items[index].name} · ${formatBytes(items[index].size)}`)};
 document.querySelector('#stripLeft').onclick=()=>thumbs.scrollBy({left:-400,behavior:'smooth'});
 document.querySelector('#stripRight').onclick=()=>thumbs.scrollBy({left:400,behavior:'smooth'});
-// Dropdown fora do cabeçalho: filho direto do #app, position:fixed sob o
-// item clicado — nunca atrás da barra de botões/dock, imagem ou miniaturas.
+// Menu único (v1.4.5): "Menu ▾" é o primeiro segmento da barra unida
+// e abre a cascata agrupada Arquivo/Editar/Exibir/Ferramentas/Ajuda —
+// sem fileira de menus no topo. O dropdown é position:fixed, filho
+// direto do #app, sempre na frente da barra, da imagem e das miniaturas.
 const dropdownEl=document.querySelector('#dropdown');
+const mainMenuBtn=document.querySelector('#mainMenuBtn');
 document.querySelector('#app').appendChild(dropdownEl);
-document.querySelectorAll('.menu-item').forEach(btn=>btn.onclick=()=>{
- const drop=dropdownEl;const wasOpen=drop.classList.contains('open')&&drop.dataset.menu===btn.dataset.menu;drop.innerHTML='';const menus={
- file:[['Abrir imagens e PDF',openFilesNative],['Abrir pasta',openFolderNative]],
- edit:[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]],
- view:[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]],
- tools:[['Opções…',openOptions],['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]],
- help:[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.4.4 · imagens e PDF')]]
- };(menus[btn.dataset.menu]||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();drop.classList.remove('open');document.querySelectorAll('.menu-item.active').forEach(x=>x.classList.remove('active'))};drop.append(b)});
- drop.dataset.menu=btn.dataset.menu;
- document.querySelectorAll('.menu-item').forEach(b=>b.classList.toggle('active',b===btn&&!wasOpen));
- if(wasOpen){drop.classList.remove('open');return}
- const r=btn.getBoundingClientRect();drop.classList.add('open');
- drop.style.top=(r.bottom+6)+'px';
- drop.style.left=Math.max(8,Math.min(r.left,innerWidth-drop.offsetWidth-8))+'px';
+function closeMainMenu(){
+  dropdownEl.classList.remove('open');
+  mainMenuBtn.classList.remove('active');
+  mainMenuBtn.setAttribute('aria-expanded','false');
+}
+mainMenuBtn.onclick=()=>{
+  if(dropdownEl.classList.contains('open')){closeMainMenu();return}
+  dropdownEl.innerHTML='';
+  const groups=[
+    ['Arquivo',[['Abrir imagens e PDF',openFilesNative],['Abrir pasta',openFolderNative]]],
+    ['Editar',[['Favoritar',()=>document.querySelector('#favoriteBtn').click()]]],
+    ['Exibir',[['Tela cheia',toggleFullscreen],['Ajustar à janela',()=>document.querySelector('#fitBtn').click()],['Centralizar',centerView],['Zoom +',()=>setZoom(zoom+.1)],['Zoom −',()=>setZoom(zoom-.1)]]],
+    ['Ferramentas',[['Opções…',openOptions],['Girar à esquerda',()=>document.querySelector('#rotateLeft').click()],['Girar à direita',()=>document.querySelector('#rotateRight').click()],['Apresentação',()=>document.querySelector('#slideshowBtn').click()]]],
+    ['Ajuda',[['Atalhos',()=>toast('Arrastar: mover · Roda: trocar de imagem · Ctrl+roda: zoom · Duplo clique: tela cheia · 0: ajustar e centralizar · C: centralizar · Setas: navegar · Mouse embaixo: miniaturas · F: tela cheia',7000)],['Sobre',()=>toast('AstraView 1.4.5 · imagens e PDF')]]]
+  ];
+  groups.forEach(([title,items],gi)=>{
+    if(gi>0){const sep=document.createElement('div');sep.className='menu-sep';dropdownEl.append(sep)}
+    const head=document.createElement('div');head.className='menu-group-title';head.textContent=title;dropdownEl.append(head);
+    items.forEach(([label,fn])=>{
+      const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;
+      b.onclick=()=>{closeMainMenu();fn()};
+      dropdownEl.append(b);
+    });
+  });
+  mainMenuBtn.classList.add('active');
+  mainMenuBtn.setAttribute('aria-expanded','true');
+  dropdownEl.classList.add('open');
+  const r=mainMenuBtn.getBoundingClientRect();
+  dropdownEl.style.top=(r.bottom+8)+'px';
+  dropdownEl.style.left=Math.max(8,Math.min(r.left,innerWidth-dropdownEl.offsetWidth-8))+'px';
+};
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#mainMenuBtn')&&!e.target.closest('#dropdown'))closeMainMenu();
 });
-document.addEventListener('click',e=>{if(!e.target.closest('.menubar')&&!e.target.closest('#dropdown')){dropdownEl.classList.remove('open');document.querySelectorAll('.menu-item.active').forEach(x=>x.classList.remove('active'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMainMenu()});
 // Arrastar a JANELA pelo cabeçalho: a janela não tem barra nativa
 // (decorations:false), então quem move é a região de arrastar do Tauri.
 // Faltava a permissão core:window:allow-start-dragging — sem ela a janela
