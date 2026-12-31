@@ -765,3 +765,41 @@ button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--panel
 }
 .window-controls button:active{filter:brightness(1.16)}
 .window-controls button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent2) 80%,#fff);outline-offset:-2px}
+
+/* ===== v1.4.4 · menus unidos num bloco só, só texto =====
+   Pedido do Weverton após prévia com/sem ícones: só texto.
+   Mesmo desenho da barra unida (1.4.2) e da janela unida (1.4.3):
+   pílula única, segmentos encostados, divisória fina, cantos
+   arredondados só nas pontas, hover/ativo na cor do tema. */
+.window-header .menubar{
+  gap:0;padding:0;flex-shrink:0;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--accent2) 34%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 52%,transparent),color-mix(in srgb,var(--panel) 66%,transparent));
+  box-shadow:0 10px 26px #0007,inset 0 1px 0 #ffffff2c,inset 0 -1px 0 #0006,0 0 18px color-mix(in srgb,var(--accent) 18%,transparent);
+  backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);
+  -webkit-app-region:no-drag;app-region:no-drag;
+}
+.window-header .menu-item{
+  padding:8px 16px;border:0;border-radius:0;background:transparent;
+  font-size:13.5px;font-weight:650;line-height:1.2;
+  color:color-mix(in srgb,var(--text) 88%,var(--muted));
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  -webkit-app-region:no-drag;app-region:no-drag;
+}
+.window-header .menu-item+.menu-item{
+  border-left:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);
+}
+.window-header .menu-item:first-child{border-radius:999px 0 0 999px}
+.window-header .menu-item:last-child{border-radius:0 999px 999px 0}
+#app .window-header .menu-item:hover,#app .window-header .menu-item.active,
+#app .window-header .menu-item:focus-visible{
+  color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 72%,#fff 10%),color-mix(in srgb,var(--accent2) 62%,var(--accent)));
+  box-shadow:inset 0 1px 0 #ffffff55,0 0 16px color-mix(in srgb,var(--accent) 55%,transparent);
+}
+.window-header .menu-item:active{filter:brightness(1.16)}
+.window-header .menu-item:focus-visible{outline:2px solid color-mix(in srgb,var(--accent2) 80%,#fff);outline-offset:-2px}
+@media(max-width:900px){
+  .window-header .menu-item{padding:7px 10px;font-size:12.5px}
+}
